@@ -1,5 +1,5 @@
 """
-Parametric 4-joint desktop robot arm v0.5 (lean ~$50 build, M3x6/8/12 + M2x6 only).
+Parametric 4-joint desktop robot arm (lean ~$50 build, M3x6/8/12 + M2x6 only).
 CadQuery 2.x. Run:  uv run --python 3.12 --with cadquery python3 arm.py
 
 Design goals:

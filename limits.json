@@ -1,5 +1,5 @@
 {
- "method": "limits.py v0.5: L1=85 LF=45, gripper 0/15/25/35, yaw 0 and 90, table margin 5 mm",
+ "method": "limits.py: L1=85 LF=45, gripper 0/15/25/35, yaw 0 and 90, table margin 5 mm",
  "elbow_min_by_shoulder": {
   "0": -40,
   "5": -50,

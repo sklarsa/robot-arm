@@ -6,7 +6,7 @@
     holding buffers for the duration of a data transfer."
 )]
 
-//! ESP32-C6 v0.5 robot arm firmware:
+//! ESP32-C6 robot arm firmware:
 //! - Direct 14-bit LEDC PWM on GPIO18..21 (yaw, shoulder, elbow, gripper) — no PCA9685
 //! - 4x ADC1 pot-wiper real-angle feedback on GPIO0..3 (via 10k/10k dividers)
 //! - Zero-jump boot from live ADC angles (staggered soft-start fallback for uncalibrated joints)

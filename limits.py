@@ -1,4 +1,4 @@
-"""Coupled elbow limit sweep (v0.5): for each shoulder angle, the lowest elbow angle at which no part of the
+"""Coupled elbow limit sweep: for each shoulder angle, the lowest elbow angle at which no part of the
 forearm/gripper touches the base, turntable, idler tower, base servo or a table plane raised by TABLE_MARGIN,
 checked across gripper openings (0..35 in 5 deg steps) and yaw (0, 90, -90).
 Usage: uv run --python 3.12 --with trimesh --with manifold3d python3 limits.py"""
@@ -52,7 +52,7 @@ for s in range(lo, hi + 1, 5):
 
 if lo == 0 and hi == 180:
     out = {
-        "method": "limits.py v0.5: L1=85 LF=45, gripper 0/15/25/35, yaw 0 and 90, table margin 5 mm",
+        "method": "limits.py: L1=85 LF=45, gripper 0/15/25/35, yaw 0 and 90, table margin 5 mm",
         "elbow_min_by_shoulder": res,
     }
     json.dump(out, open("limits.json", "w"), indent=1)

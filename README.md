@@ -1,103 +1,144 @@
-# Desktop robot arm v0.5 (lean ~$50 build + live QuestDB tracking)
+# Robot Arm
 
-A 4-joint desktop arm (base, shoulder, elbow, gripper) redesigned to cut ~$220 of shop/hardware bloat while adding **live real-angle position tracking to QuestDB**:
-- **~$50 single Amazon cart:** 3× MG996R (4-pack), 1× SG90 (2-pack), 1× Waveshare ESP32-C6 DevKit, 1× 5 V 6 A brick with screw-terminal barrel adapter. Everything else uses parts/tools you already own (M3×12/M3×8, M2×6, 1000 µF cap, 10k resistors, jumper wire, soldering iron).
-- **Direct ESP32-C6 LEDC PWM + 4× ADC1 pot-wiper feedback:** no PCA9685, no Wago assortment, no e-stop box. Popping the 4 bottom screws off each MG996R to tap 1 wire onto the potentiometer wiper streams **both commanded and real physical joint angles** at 50 Hz to **QuestDB** — and enables **zero-jump boot from any pose**.
-- **Zero hacksaw / zero Zoro / zero steel balls / zero MDF:** 1-piece printed bridge blocks + M3×12 self-threading screws, flat PLA-on-PETG thrust glide ring, bolt-on slotted idler tower, printed gripper idler post, and a **164 mm weighted hollow ballast base** (`~224 cm³` walled bins holding ~2.2 lbs of HD nails/nuts, sealed with a 6× M3×8 screw-on ring lid).
-- **Parametric CadQuery:** edit `arm.py`, run:
-  `uv run --python 3.12 --with cadquery --with trimesh --with manifold3d --with networkx --with lxml python3 arm.py && python3 plates.py`
+A 4-DOF 3D-printed desktop robot arm controlled by an ESP32-C6 running `no_std` Rust (`esp-hal` + Embassy). It uses three MG996R servos (base, shoulder, elbow) and one SG90 micro servo (geared gripper), driven directly via ESP32-C6 LEDC PWM with optional internal potentiometer-wiper ADC feedback for live physical angle tracking, an embedded HTTP control UI, and QuestDB telemetry over QWP.
 
-## Specs (verified with `assemble.py`, `limits.py`, and `cargo test`)
+![Robot arm render](renders/view_01_hero.png)
 
-| | |
+## Specifications
+
+| Parameter | Value |
 |---|---|
-| Reach | **210 mm** max from shoulder axis (`L1 = 85 mm`, `LF = 45 mm`, `PAD_X = 125 mm`). Front half-ring IK reach: **117–190 mm** at `z = 25 mm`, **75.5–198.5 mm** at `z = 40 mm` |
-| Payload | **~100 g** (shortened links + lighter all-plastic build cut static shoulder torque to ~0.35 N·m at 100 g, ~2.6× margin on spec MG996R) |
-| Live telemetry | 50 Hz commanded + real pot-wiper joint angles over USB CSV and QuestDB ILP (`arm yaw=...,m_yaw=...,...`) |
-| Speed | yaw 60°/s, shoulder & elbow 90°/s, discrete trapezoidal profile |
-| Desk mount | Free-standing 164 mm weighted hollow ballast base (`~224 cm³` walled bins for ~2.2 lbs of nails/nuts) + screw-on `base_lid` (6× M3×8) |
-| Fasteners | **28× M3×12**, **1× M3×8**, **12× M2×6** (plus servos' own ear/horn screws) — zero nuts, rods, washers, or M4 hardware |
-| Filament | **~380 g** across 3 plates (supports OFF on every part) |
+| Degrees of freedom | 4 (base yaw, shoulder pitch, elbow pitch, parallel-gear gripper) |
+| Link lengths | Upper arm `L1 = 85 mm`, forearm `LF = 45 mm`, fingertip reach `PAD_X = 125 mm` |
+| Reach | `210 mm` max from shoulder axis; front half-ring IK reach `117–190 mm` at `z = 25 mm`, `75.5–198.5 mm` at `z = 40 mm` |
+| Payload | ~`100 g` (~`0.35 N·m` static shoulder torque at full reach) |
+| Joint limits | Base `±90°`, shoulder `0–180°`, elbow `−140°` to `0°`, gripper `0–35°` (plus coupled limits below) |
+| Joint speeds | Yaw `60°/s`, shoulder & elbow `90°/s` (discrete trapezoidal profile) |
+| Base footprint | `164 mm` (`6.5 in`) diameter; `4× 4.5 mm` floor mount holes (`116 × 56 mm` / `4.6 × 2.2 in`) + `224 cm³` internal ballast cavities |
+| Controller | Waveshare ESP32-C6-DEV-KIT-N8 (4× 14-bit LEDC PWM, 4× 12-bit ADC1, Wi-Fi) |
+| Telemetry | `50 Hz` joint state (`arm_joints`) + `1 Hz` system metrics (`health`) to QuestDB via QWP |
+| Printed filament | ~`415 g` total across 3 plates (`0.20 mm` layers, supports OFF) |
 
-## What to buy (~$50 total, 1 Amazon cart)
+## Bill of Materials
 
-See [bom/bom.csv](bom/bom.csv) for exact links and owned items:
-1. **MG996R 180° servos** (4-pack, 1 spare) — $17.99
-2. **SG90 180° micro servos** (2-pack, 1 spare) — $4.99
-3. **Waveshare ESP32-C6-DEV-KIT-N8** — $13.99
-4. **5 V 6 A power supply (5.5 × 2.1 mm)** with included female barrel screw-terminal adapter — ~$13
+See [bom/bom.csv](bom/bom.csv) for example product links.
 
-*(Already owned: 1000 µF cap, 8× 10 kΩ resistors, jumper/hookup wire, M3×12/M3×8, M2×6, soldering iron, calipers, multimeter, hex keys, PLA/PETG.)*
+### Electronics & Power
 
-## Wiring (NO PCA9685)
+| Qty | Part | Purpose |
+|---:|---|---|
+| 3 | MG996R metal-gear 180° servo (with round `20.4 mm` disc horns & screws) | Base, shoulder, and elbow joints (buy a 4-pack for 1 spare) |
+| 1 | SG90 180° micro servo (with horn & screws) | Gripper drive (drop-in upgrade: MG90S) |
+| 1 | Waveshare ESP32-C6-DEV-KIT-N8 (USB-C, headers soldered) | PWM control, ADC pot feedback, Wi-Fi, HTTP UI, QuestDB telemetry |
+| 1 | 5 V 6 A DC power supply (`5.5 × 2.1 mm` barrel plug) | Dedicated servo power rail |
+| 1 | Female `5.5 × 2.1 mm` barrel-to-screw-terminal adapter | Servo power input (unplugging barrel acts as hardware kill switch) |
+| 1 | `1000 µF` `10–16 V` electrolytic capacitor | Bulk decoupling across servo `+5 V` and `GND` bus |
+| 8 | `10 kΩ` `1/4 W` resistors | 4× `10 kΩ / 10 kΩ` voltage dividers for pot-wiper ADC feedback (`GPIO0–3`) |
+| 1 | Perfboard / Perma-Proto PCB (e.g. `40 × 60 mm` or Adafruit Altoids Perma-Proto) | Soldered `+5 V` / `GND` bus and resistor dividers |
+| 12 | `2.54 mm` (`0.1"`) breakaway male header pins (4× 3-pin) | Pluggable headers for the 4 servo connectors |
+| 1 set | 20–22 AWG solid/hookup wire + jumper wires | Bus bar reinforcement, PWM/ADC leads, pot-wiper taps |
+| 1 | USB-C data cable | ESP32-C6 power, flashing, and serial monitor |
+| 1 | *(Optional)* SPST toggle/rocker switch rated `≥ 6 A` DC | Inline servo power switch |
+| 2 | *(Optional)* `30 cm` 3-pin servo extension cables (22 AWG) | Extra lead length for elbow and gripper servos |
+| 1 | *(Optional)* 2× 16-pin `2.54 mm` female header sockets | Socketed ESP32-C6 mounting on perfboard |
 
+### Mechanical Fasteners & Hardware
+
+All printed screw holes are sized for direct M3 self-threading (`2.65 mm` pilot) — no hex nuts, threaded rods, or metal washers are required.
+
+| Qty | Part | Purpose |
+|---:|---|---|
+| 22 | `M3 × 12 mm` machine screws | Upper bridges (8), forearm bridge (4), palm (4), `idler_tower` foot (3), shoulder pivot (1), elbow pivot (1), gripper `idler_post` (1) |
+| 7 | `M3 × 8 mm` machine screws | `base_lid` (6), gripper `idler_cap` (1) |
+| 12 | `M2 × 6 mm` self-tapping screws | Round disc horns for turntable (4), shoulder (4), elbow (4) — keep 1 spare for SG90 horn |
+| 4 | `#8 × 3/4"` (or `#8 × 1"`) pan-head wood screws *(option A)* | Bolting `base` onto a `1"` hardwood baseplate (e.g. `12" × 16"`) |
+| ~2 lbs | Short steel nails or `3/8"` hex nuts *(option B)* | Internal ballast inside `base` cavities if not screwing to a board |
+| 1 | Thin rubber strip (bike inner tube / rubber band / electrical tape) | Gripper fingertip pads |
+
+### Filament & Tools
+
+- **Filament:** ~`285 g` PLA (`plate_2`) + ~`130 g` PETG (`plate_3`) + ~`25 g` (`plate_1` fit test)
+- **Tools:** 3D printer (`≥ 256 × 256 mm` bed for pre-arranged plates), soldering iron, multimeter, calipers, M2/M3 hex drivers, Phillips screwdriver, drill + `3/32"` bit (if mounting to wood)
+
+## Printing
+
+Ready-to-slice plates are in [print/plates/](print/plates/) and individual STLs are in [print/stl/](print/stl/). All parts print flat on `z = 0` with **supports OFF**, **`0.20 mm` layer height**, and **elephant's-foot compensation ON**.
+
+| Plate | File | Parts | Recommended Filament & Settings |
+|---|---|---|---|
+| Plate 1 | [plate_1.3mf](print/plates/plate_1.3mf) | `fit_test`, `horn_shims` | PLA or PETG — 3 walls, 20% infill (print first to verify servo/screw fits) |
+| Plate 2 | [plate_2.3mf](print/plates/plate_2.3mf) | `base`, `turntable`, `idler_tower` | PLA Basic — 4 walls, 20% Cross Hatch |
+| Plate 3 | [plate_3.3mf](print/plates/plate_3.3mf) | `base_lid`, 4 cheeks, `bridge_upper` (×2), `bridge_fore`, `palm`, `idler_post`, `idler_cap`, `gear_servo`, `gear_idler` | PETG — 4 walls, 40% Cross Hatch |
+
+To modify parameters in [arm.py](arm.py) and regenerate STLs, plates, limits, and renders:
+
+```bash
+uv run --python 3.12 --with cadquery --with trimesh --with manifold3d --with networkx --with lxml \
+  python3 arm.py && python3 plates.py
 ```
-5 V 6 A brick ──[female barrel screw terminal]──► soldered 5 V / GND bus + 1000 µF cap
-                                                    ├──► red / brown of all 4 servos
-                                                    └──► GND only ──► ESP32-C6 GND
 
-ESP32-C6 (USB power ONLY — never connect servo +5 V to ESP32 3V3):
-  LEDC PWM outputs (orange signal wires, 50 Hz 14-bit):
-    GPIO18 → base (yaw)    GPIO19 → shoulder    GPIO20 → elbow    GPIO21 → gripper
+## Assembly & Wiring
 
-  Pot-wiper real-angle feedback (1 wire per servo → 10k/10k divider to GND):
-    servo wiper ──[10k]──┬──► GPIO0 (base) / GPIO1 (shoulder) / GPIO2 (elbow) / GPIO3 (gripper)
-                         └──[10k]──► GND
+Full visual and step-by-step instructions — including the circuit schematic, perfboard layout, potentiometer-wiper tap, servo centering, and mechanical build — are in **[ASSEMBLY.md](ASSEMBLY.md)**.
+
+## Firmware & Control
+
+### Build & Flash
+
+The firmware targets **ESP32-C6** (`riscv32imac-unknown-none-elf`) using `esp-hal`, `esp-rtos`, Embassy, and `qwp-embedded`.
+
+```bash
+# Pass credentials via env vars or a local gitignored .env file:
+WIFI_SSID="your-ssid" WIFI_PASSWORD="your-pass" QUESTDB_ADDR="192.168.1.10:9000" ./flash.sh /dev/ttyACM0
 ```
 
-- **Barrel jack safety:** Using a female 5.5 × 2.1 mm screw-terminal adapter means **no cord cutting** — and pulling the barrel plug is an instant hardware kill switch. (If you ever cut a DC cord, unplug the brick from the wall first, check `+`/`−` polarity with your multimeter, and insulate all splices.)
-- **5-minute pot-wiper mod (per MG996R):** Remove the **4 bottom screws** (keep the top gearbox closed!), lift the bottom cap, tack 1 thin wire onto the **middle leg** of the internal potentiometer, route out the wire notch, and screw the cap back on. Practice on the 4th spare servo first. Verify max wiper voltage with your multimeter; the 10k/10k divider keeps every clone safe for ESP32-C6 ADC1.
+Run host unit tests (kinematics, coupled limits, motion planner, ADC zero-jump boot, command parser, QWP encoding, 400-command fuzzer):
 
-## Print (`print/plates/`): supports OFF, 0.2 mm layers, elephant's-foot compensation ON
+```bash
+cargo test --lib --target x86_64-unknown-linux-gnu
+```
 
-| Plate | Contents | Settings |
-|---|---|---|
-| `plate_1` | `fit_test` + `horn_shims` (~1 h) | 3 walls, 20% |
-| `plate_2` | `base`, `turntable`, `idler_tower` | `base` 3–4 walls / 20% (**PLA**); `turntable` + `idler_tower` 4 walls / 20–40% |
-| `plate_3` | `base_lid`, cheeks, `bridge_upper` (×2), `bridge_fore`, `palm`, `idler_post`, `idler_cap`, `gear_servo`, `gear_idler` | 4 walls / 40% (**PETG** preferred, PLA works too), Elephant's-foot comp ON *(optional: left cheeks, gears, idler_post 100%)* |
+### HTTP Control UI & API
 
-After printing:
-- Drill out the 0.2 mm sacrificial bridge over `turntable`'s centre hole (7 mm bit or sharp knife).
-- Print `plate_1` first, verify servo windows, horn pockets, and M3 self-threading fit, update parameters in `arm.py` if needed, then print plates 2 and 3.
+Once connected to Wi-Fi, open `http://<board-ip>/` (printed over serial by `espflash monitor`):
 
-## Assembly (M3×12, M3×8, M2×6 only)
+- `/` — web UI with joint sliders, XYZ inverse-kinematics input, STOP, Park, Record/Play, and live commanded vs. measured angles
+- `/state` — current state JSON snapshot
+- `/cmd?c=<command>` — text command interface:
+  - `J,yaw,sh,el,grip` — move to joint angles (deg)
+  - `P,x,y,z,grip` — move to Cartesian coordinates (mm) via inverse kinematics
+  - `S` — emergency stop (latched brake without reversing joints)
+  - `H` — home / `K` — park
+  - `B,1` / `B,0` — enable/disable raw bench mode
+  - `U,j,us` — send raw pulse width (`µs`) to joint `j` (`0..3`) in bench mode
+  - `C,j,center_us,us_per_deg,dir` — calibrate joint pulse mapping
+  - `A,j,center_mv,mv_per_deg` — calibrate joint ADC pot feedback
+- `/rec?on=1`, `/rec?on=0`, `/play` — record and replay trajectories
 
-1. **Centre all servos at 1500 µs** (bench mode `B,1` then `U,0..3,1500`) before fitting horns.
-2. **Weighted base:** Fit the base MG996R on its posts (wires exit through the `+x` chute). Fill the two walled outer crescent bins with ~2 lbs of short steel nails or 3/8" hex nuts, drop `base_lid` over the thrust ring, and fasten with **6× M3×8**.
-3. **Turntable:** Stack `horn_shims` in the underside pocket until the turntable rests firmly on the base's flat glide ring without hanging on the spline. Fasten the disc horn with **4× M2×6** (4 mm ceiling above pocket — tips never poke through). Lower onto the base spline and fit the centre horn screw.
-4. **Shoulder + upper arm:** Mount the shoulder MG996R in the left tower. Fasten the horn to `upper_arm_left` with **4× M2×6** (tape over the 1 mm tips on the inner face), press onto the shoulder spline vertical, and tighten the centre horn screw with any normal screwdriver (the right idler tower isn't bolted on yet!).
-5. **Upper arm bridges & right cheek:** Mount the elbow MG996R in `upper_arm_left`. Bolt both `bridge_upper` blocks between `upper_arm_left` and `upper_arm_right` with **8× M3×12** (the 4 screw heads on `upper_arm_right` sit flush inside counterbores).
-6. **Bolt-on idler tower:** Fit `idler_tower` over `upper_arm_right`'s shoulder pivot (built-in 1 mm boss faces inward), drive **1× M3×12** from outside into `upper_arm_right`, slide `idler_tower` along its ±1.5 mm base slots until snug with free rotation, and lock down with **3× M3×12**.
-7. **Forearm + palm:** Fasten the elbow horn to `forearm_left` (**4× M2×6**, tape inner tips), press onto the elbow spline at −90°, tighten horn screw. Bolt `bridge_fore` and `palm` between `forearm_left` and `forearm_right` with **8× M3×12** (bridge screws sit flush in `forearm_right`'s counterbores). Drive **1× M3×12** from outside `upper_arm_right` through `forearm_right`'s 1 mm integral boss for the elbow pivot.
-8. **Gripper:** Fit the SG90 from below `palm`. Mount `gear_servo` with fingers closed at 1500 µs (use a spare M2×6 if the SG90's M2×4 horn screw is too short). Place `idler_post` on top of `palm`'s slot with **1× M3×12** from below, slide `gear_idler` onto `idler_post`, set mesh with a paper strip, tighten the bottom M3×12, and retain `gear_idler` on top with `idler_cap` + **1× M3×8**.
+### QuestDB Telemetry (QWP)
 
-## Firmware & live QuestDB telemetry (Rust, `no_std`, ESP32-C6)
+- `arm_joints` (`50 Hz`): `device`, `cmd_yaw/sh/el/grip`, `real_yaw/sh/el/grip`, `tgt_yaw/sh/el/grip`, `stopped`
+- `health` (`1 Hz`): Wi-Fi RSSI, channel, disconnects, heap free, ring buffer & QWP sender stats
 
-- **Stack:** `esp-hal ~1.2.2` + `esp-rtos` + Embassy + `qwp-embedded` on **ESP32-C6**.
-- **Build & flash:** `WIFI_SSID=... WIFI_PASSWORD=... QUESTDB_ADDR=<host:9000> ./flash.sh [port]` (also auto-loads a local `.env` file if present).
-- **Host tests:** `cargo test --lib --target x86_64-unknown-linux-gnu` (10 test suites covering pulse/duty mapping, joint & coupled limits, 400-command fuzzing, 10k IK round trips, non-reversing STOP, ADC zero-jump boot, recording/playback, bench mode, and QWP encoding).
-- **QuestDB tables (streamed live over QWP):**
-  - `arm_joints` (50 Hz): `device`, `cmd_yaw/sh/el/grip`, `real_yaw/sh/el/grip`, `tgt_yaw/sh/el/grip`, `stopped`
-  - `health` (1 Hz): shared board/Wi-Fi/QWP health schema
-- **Browser UI & HTTP control API:** Once connected to Wi-Fi, open `http://<board-ip>/` (check `espflash monitor` output for the IP). Endpoints:
-  - `/` — slider UI + STOP + Park + Record/Play + XYZ IK move form (displays live commanded + real pot-wiper angles)
-  - `/state` — JSON state snapshot
-  - `/cmd?c=...` — commands: `J,yaw,sh,el,grip`, `P,x,y,z,grip`, `S`, `H`, `K`, `C,j,center_us,us_per_deg,dir`, `A,j,center_mv,mv_per_deg`, `B,1`/`B,0`, `U,j,us`
-  - `/rec?on=1` / `/rec?on=0` / `/play`
+### Coupled Joint Limits
 
-## Repo layout
+Enforced in firmware from [limits.json](limits.json) (swept across yaw and gripper openings with a `5 mm` desk clearance margin):
 
-- `src/lib.rs` — pure-logic `no_std` core (kinematics, limits, motion planner, ADC decoding, command parser, web UI, QWP encoder, host tests)
-- `src/bin/main.rs` — ESP32-C6 Embassy binary (LEDC PWM on `GPIO18–21`, ADC1 on `GPIO0–3`, Wi-Fi, SNTP, QWP sender, HTTP control server)
-- `flash.sh` — build & flash helper (`espflash --chip esp32c6`)
-- `arm.py`, `assemble.py`, `limits.py`, `limits.json`, `plates.py`, `render.py` — parametric CAD, collision check, limit sweep, plates, and renders
-- `print/plates/` & `print/stl/` — ready-to-slice `.3mf` plates and `.stl` parts (supports OFF)
-- `bom/bom.csv` & `bom/measurement_checks.csv` — ~$50 single-cart BOM and caliper/bench checks
+| Shoulder (°) | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | ≥65 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Elbow min (°) | −40 | −50 | −60 | −70 | −80 | −90 | −105 | −105 | −110 | −125 | −135 | −135 | −135 | −140 |
 
-## Coupled limits (enforced by firmware, from `limits.json`)
+## Repository Layout
 
-Base ±90°, shoulder 0–180°, elbow −140° to 0°, gripper 0–35°. Swept across gripper openings and yaw with a 5 mm desk margin:
-
-| Shoulder | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | ≥65 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Elbow min | −40 | −50 | −60 | −70 | −80 | −90 | −105 | −105 | −110 | −125 | −135 | −135 | −135 | −140 |
+- [ASSEMBLY.md](ASSEMBLY.md) — visual assembly guide, circuit diagram, perfboard wiring, calibration
+- [arm.py](arm.py) — parametric CadQuery CAD model for all 15 parts
+- [assemble.py](assemble.py) — pose assembly and `manifold3d` collision checker
+- [limits.py](limits.py) / [limits.json](limits.json) — coupled joint-limit sweep and table
+- [plates.py](plates.py) — 256 × 256 mm print-plate packager
+- [render.py](render.py) — VTK render generator for documentation images
+- [src/lib.rs](src/lib.rs) — `no_std` core (kinematics, limits, planner, ADC decoding, web UI, QWP encoder, host tests)
+- [src/bin/main.rs](src/bin/main.rs) — ESP32-C6 Embassy firmware (`GPIO18–21` PWM, `GPIO0–3` ADC1, Wi-Fi, SNTP, QWP, HTTP)
+- [flash.sh](flash.sh) — build & flash script
+- [bom/](bom/) — full BOM CSV and dimensional checks
+- [print/](print/) — ready-to-slice `.3mf` plates and `.stl` parts
+- [renders/](renders/) — assembly and overview renders

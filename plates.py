@@ -1,4 +1,4 @@
-"""Arrange v0.5 STLs onto 256 x 256 mm print plates. Writes print/plates/plate_N.3mf and plate_N.stl."""
+"""Arrange STLs onto 256 x 256 mm print plates. Writes print/plates/plate_N.3mf and plate_N.stl."""
 import itertools
 import os
 import numpy as np

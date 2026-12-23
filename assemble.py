@@ -1,4 +1,4 @@
-"""Place the v0.5 printed parts, hardware, and dummy servos in a pose; check collisions; used for renders."""
+"""Place the printed parts, hardware, and dummy servos in a pose; check collisions; used for renders."""
 import os
 import numpy as np
 import trimesh

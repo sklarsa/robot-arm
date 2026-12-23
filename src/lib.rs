@@ -1,4 +1,4 @@
-//! Pure-logic core for the v0.5 4-joint desktop robot arm:
+//! Pure-logic core for the 4-joint desktop robot arm:
 //! - Joint/PWM/ADC calibration and zero-jump startup pose from live pot wipers
 //! - Joint & coupled collision limits (from `limits.json`)
 //! - Two-phase move planner, discrete trapezoidal profile, non-reversing STOP
@@ -22,7 +22,7 @@ pub const GRIP: usize = 3;
 pub const NAMES: [&str; N] = ["yaw", "shoulder", "elbow", "gripper"];
 pub const BOOT_ORDER: [usize; N] = [GRIP, YAW, SHOULDER, ELBOW];
 
-// ---- Geometry (mm), from arm.py v0.5 ----
+// ---- Geometry (mm), from arm.py ----
 pub const L1: f32 = 85.0;
 pub const PAD_X: f32 = 125.0;
 pub const PAD_N: f32 = 4.6;
@@ -45,7 +45,7 @@ pub const PWM_BITS: u32 = 14;
 pub const PWM_MAX_DUTY: u32 = 1 << PWM_BITS; // 16384 counts per 20,000 us -> 1.22 us/step
 pub const MAX_FRAMES: usize = 1500; // 30 s at 50 Hz (~18 KB)
 
-/// Coupled elbow limit from `limits.py` v0.5 (`limits.json`).
+/// Coupled elbow limit from `limits.py` (`limits.json`).
 /// Use the row at or BELOW the shoulder angle; never interpolate.
 pub const CPL_SH: [f32; 14] = [
     0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0,
@@ -666,10 +666,10 @@ impl Write for SliceBuf<'_> {
 // ---- Embedded Web UI ----
 
 pub const WEB_UI_HTML: &str = r#"<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Robot arm v0.5</title><style>body{font-family:sans-serif;max-width:440px;margin:auto;padding:12px}
+<title>Robot arm</title><style>body{font-family:sans-serif;max-width:440px;margin:auto;padding:12px}
 label{display:block;margin-top:12px}input[type=range]{width:100%}button{margin:6px 4px 0 0;padding:10px 14px}
 #stop{background:#c62828;color:#fff;font-weight:bold;width:100%;padding:16px;font-size:18px}</style></head><body>
-<h2>Robot arm v0.5</h2><button id="stop" onclick="cmd('S')">STOP</button><div id="s"></div>
+<h2>Robot arm</h2><button id="stop" onclick="cmd('S')">STOP</button><div id="s"></div>
 <button onclick="cmd('H')">Park</button><button onclick="cmd('K')">Save park</button>
 <button onclick="fetch('/rec?on=1')">Record</button><button onclick="fetch('/rec?on=0')">Stop rec</button><button onclick="fetch('/play')">Play</button>
 <h3>Move pads to (mm)</h3><input id="x" size=4 value=145> <input id="y" size=4 value=0> <input id="z" size=4 value=40>
