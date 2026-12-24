@@ -90,31 +90,28 @@ Each servo contains an internal rotary potentiometer coupled to its output shaft
 
 ### Perfboard / Perma-Proto Layout
 
-Use soldered perfboard (e.g. a 30-column Adafruit Perma-Proto Mint Tin / Half-Size PCB) rather than a solderless breadboard — peak servo current (`4–6 A`) will melt breadboard clips.
+Use soldered perfboard — a **60-column full-size Perma-Proto** (`6.3" × 2.1"` / `160 × 55 mm`, e.g. Adafruit `#1606`) gives generous room between servo plugs, resistor dividers, and a socketed ESP32-C6. Do not use a solderless breadboard; peak servo current (`4–6 A`) will melt breadboard clips.
 
-- **Reinforce power rails:** Solder a bare `20–22 AWG` copper wire along the back of the `+5 V` and `GND` rail pads to carry peak current cleanly.
+- **Reinforce power rails:** Solder a bare `20–22 AWG` copper wire along the back of the `+5 V` and `GND` rail pads (`cols 1–35`) to carry peak current cleanly. Check rail continuity end-to-end with your multimeter in case your board splits the rails at column 30.
 - **Capacitor polarity:** Long leg (`+`) to `+5 V`, striped side (`−`) to `GND`.
-- **Servo header pinout:** Standard 3-pin servo connectors put **`+5 V` in the middle**: `Brown (GND)` · `Red (+5 V)` · `Orange (Signal)`. Solder four 3-pin male headers upright so the factory servo plugs slide straight on.
+- **Servo header pinout:** Standard 3-pin servo connectors put **`+5 V` in the middle**: `Brown (GND)` · `Red (+5 V)` · `Orange (Signal)`. Solder four 3-pin male headers upright with 1–2 empty columns between plugs so factory servo connectors slide on and off easily.
 
 ```text
-  TOP RAILS (reinforce back with bare 20-22 AWG wire):
-  (+) ═══[+5V barrel]══[+ 1000µF]═══╦══╦══╦══╦════════════════════════════
-  (-) ═══[GND barrel]══[- 1000µF]═╦═╬╦═╬╦═╬╦═╬══════► wire to ESP32 GND
-                                  │ ││ ││ ││ │
-  Cols 1–12 (LEFT SIDE)           │ ││ ││ ││ │     Cols 15–30 (RIGHT SIDE)
-  ┌───────────────────────────────┴─┴┴─┴┴─┴┴─┴┐   ┌───────────────────────┐
-  │ TOP (a–e): 4x 3-pin male headers          │   │  ESP32-C6 in 2x16     │
-  │  [B][R][O][B][R][O][B][R][O][B][R][O]     │   │  female sockets       │
-  │   Base     Shoulder  Elbow    Gripper     │   │  (USB-C at right      │◄ USB-C
-  │   O → GP18  O → GP19  O → GP20  O → GP21  │   │   edge of board)      │
-  │ ─────────────── center gap ────────────── │   │                       │
-  │ BOTTOM (f–j): 4x 10k/10k pot dividers     │   │  Dry-fit sockets      │
-  │  Col 1-2: W0 ──[10k]─┬─[10k]── GND (GP0)  │   │  first; solder        │
-  │  Col 4-5: W1 ──[10k]─┬─[10k]── GND (GP1)  │   │  jumpers into open    │
-  │  Col 7-8: W2 ──[10k]─┬─[10k]── GND (GP2)  │   │  strip holes before   │
-  │  Col10-11:W3 ──[10k]─┬─[10k]── GND (GP3)  │   │  plugging ESP32 in    │
-  └───────────────────────────────────────────┘   └───────────────────────┘
-  BOTTOM RAIL: (-) ══════════════════════════════════ (jumper to top GND)
+  TOP RAILS (reinforce cols 1–35 on the back with bare 20-22 AWG wire):
+  (+) ══[+5V barrel]══[+ 1000µF]═══╦═══════╦═══════╦═══════╦═══════════════ (do NOT connect to ESP32)
+  (-) ══[GND barrel]══[- 1000µF]═╦═╬═════╦═╬═════╦═╬═════╦═╬═══════════╦══► ESP32 GND
+                                 │ │     │ │     │ │     │ │           │
+  Cols 1–6        Cols 10–28 (1–2 empty cols between plugs)   Cols 40–55 (ESP32-C6)
+  ┌──────────┐    ┌────────────────────────────────────────┐  ┌────────────────────┐
+  │ Barrel   │    │ TOP (a–e): 4x 3-pin male headers       │  │ ESP32-C6 in 2x16   │
+  │ wires +  │    │  [B][R][O] [B][R][O] [B][R][O] [B][R][O]  │ female sockets     │◄ USB-C
+  │ 1000µF   │    │   Base      Shoulder  Elbow     Grip   │  │                    │  off right
+  │ (+ opt.  │    │   O→GP18    O→GP19    O→GP20    O→GP21 │  │ Dry-fit sockets    │  edge
+  │  switch) │    │ ───────────── center gap ───────────── │  │ first; clean wire  │
+  │          │    │ BOTTOM (f–j): 4x 10k/10k pot dividers  │  │ runs on cols 30–39 │
+  │          │    │  W0─[10k]┬  W1─[10k]┬ W2─[10k]┬ W3─[10k]┬ │                    │
+  └──────────┘    │   GP0◄───┴   GP1◄───┴  GP2◄───┴  GP3◄───┴ └────────────────────┘
+  BOTTOM RAIL (-) ═══════════╩══════════╩═════════╩═════════╩══════════════ (tie to top GND)
 ```
 
 ### Pre-Power Safety Checks
@@ -165,30 +162,34 @@ Then install the base servo and lid:
 2. Route the base servo wire out the `+x` chute.
 3. Drop `base_lid` over the thrust ring and fasten with **`6× M3 × 8`**.
 
-*(Optional `16" × 12"` landscape board layout placing electronics in the back-right corner behind the sweep zone:)*
+*(Optional `12" × 16"` portrait board layout placing the `6.3" × 2.1"` full-size Perma-Proto directly behind the base, completely outside the `±90°` sweep zone — for landscape `16" × 12"`, set the base center `5.5"` from the back edge so the `2.1"`-deep PCB still fits behind it:)*
 
 ```text
-                       BACK EDGE (16" / 406 mm)
-        USB-C cord ──────────────────────────────────┐  ┌── 5V 6A brick cord
-                                                     │  │
-     ┌───────────────────────────────────────────────┴──┴────────┐
-     │                           0.8"                            │
-     │                      ╭───────────╮       ┌──────────┐     │
-     │                   ╭──╯  -x rear  ╰──╮    │ Perma-   │     │
-     │                  ╱     chute ────►  ╲    │ Proto +  │     │
-     │                 │   Base (6.5" OD)   │   │ ESP32-C6 │     │
-     │                 │   center: x = 8"   │   │ + 1000µF │     │ 12"
-     │                 │   y = 4" from back │   │ + 4x div │     │ (305 mm)
-     │                  ╲  4x #8 wood screws│   │ + Barrel │     │
-     │                   ╰──╮  (4.6"×2.2")╭─╯   └──────────┘     │
-     │                      ╰─────────────╯                      │
-     │             · · · · · · · · · · · · · ·                   │
-     │         · ·                             · ·               │
-     │       ·        Arm front workspace          ·             │
-     │      ·      (reach ~4.6"–7.5" at z=25mm)     ·            │
-     │     ·             yaw: -90° to +90°           ·           │
-     └───────────────────────────────────────────────────────────┘
-                       FRONT EDGE (faces you)
+                    BACK EDGE (12" / 305 mm)
+          5V brick ───────────────┐       ┌── USB-C
+                                  │       │
+     ┌────────────────────────────┴───────┴────────────────┐
+     │        ┌───────────────────────────────────┐        │
+     │        │   Full-Size Perma-Proto (6.3×2.1")│        │  3.75" rear
+     │        │   Barrel + 1000µF + 4x headers +  │        │  electronics bay
+     │        │   4x 10k/10k dividers + ESP32-C6  │        │
+     │        └─────────────────▲─────────────────┘        │
+     │                          │ -x rear cable chute      │
+     │                  ╭───────┴───────╮                  │
+     │               ╭──╯               ╰──╮               │
+     │              ╱    Base (6.5" OD)     ╲              │
+     │             │  center: x=6", y=7"     │             │  16"
+     │              ╲   4x #8 wood screws   ╱              │  (406 mm)
+     │               ╰──╮  (4.6"×2.2")   ╭─╯               │
+     │                  ╰───────────────╯                  │
+     │         · · · · · · · · · · · · · · · · ·           │
+     │      ·                                     ·        │
+     │    ·          Arm front workspace            ·      │
+     │   ·       (reach ~4.6"–7.5" at z=25 mm)       ·     │
+     │  ·              9" clear in front              ·    │
+     │                                                     │
+     └─────────────────────────────────────────────────────┘
+                   FRONT EDGE (faces you)
 ```
 
 ---

@@ -34,7 +34,7 @@ See [bom/bom.csv](bom/bom.csv) for example product links.
 | 1 | Female `5.5 × 2.1 mm` barrel-to-screw-terminal adapter | Servo power input (unplugging barrel acts as hardware kill switch) |
 | 1 | `1000 µF` `10–16 V` electrolytic capacitor | Bulk decoupling across servo `+5 V` and `GND` bus |
 | 8 | `10 kΩ` `1/4 W` resistors | 4× `10 kΩ / 10 kΩ` voltage dividers for pot-wiper ADC feedback (`GPIO0–3`) |
-| 1 | Perfboard / Perma-Proto PCB (e.g. `40 × 60 mm` or Adafruit Altoids Perma-Proto) | Soldered `+5 V` / `GND` bus and resistor dividers |
+| 1 | Perfboard / Perma-Proto PCB (e.g. Adafruit Full-Size Perma-Proto, `6.3" × 2.1"`, 60 columns) | Soldered `+5 V` / `GND` bus, resistor dividers, and socketed ESP32-C6 |
 | 12 | `2.54 mm` (`0.1"`) breakaway male header pins (4× 3-pin) | Pluggable headers for the 4 servo connectors |
 | 1 set | 20–22 AWG solid/hookup wire + jumper wires | Bus bar reinforcement, PWM/ADC leads, pot-wiper taps |
 | 1 | USB-C data cable | ESP32-C6 power, flashing, and serial monitor |
