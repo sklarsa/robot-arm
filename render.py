@@ -122,4 +122,63 @@ if __name__ == "__main__":
         render(items, "renders/view_10_parts.png", cam_pos=(200, -280, 620), focal=(200, 140, 0), title="All printed parts (fit_test in red)")
         ft = load("fit_test").copy(); ft.apply_translation(-ft.bounds[0])
         render([(ft, (0.85, 0.33, 0.35))], "renders/view_11_fit_test.png", cam_pos=(200, -180, 180), focal=(54, 50, 25), title="Fit test (plate 1)")
+    if "all" in which or "board" in which:
+        import math, trimesh
+        from assemble import M, Rz, box
+        items = []
+        # 16" wide (Y in [-254, +152.4]) x 12" deep (X in [-101.6, +203.2]) x 1" hardwood board
+        items.append((box(-101.6, 203.2, -254.0, 152.4, -25.4, 0.0), (0.76, 0.58, 0.38)))
+        # Reachable pickup ring (r = 117..192 mm, yaw = -90..+90) clipped to board
+        r_in, r_out, n_seg = 117.0, 192.0, 90
+        pts_in, pts_out = [], []
+        for i in range(n_seg + 1):
+            a = math.radians(-90 + 180 * i / n_seg)
+            pts_in.append((min(max(r_in * math.cos(a), -101.0), 202.5), min(max(r_in * math.sin(a), -253.0), 151.5)))
+            pts_out.append((min(max(r_out * math.cos(a), -101.0), 202.5), min(max(r_out * math.sin(a), -253.0), 151.5)))
+        v, f = [], []
+        for i in range(n_seg):
+            k = len(v)
+            p0, p1, q0, q1 = pts_in[i], pts_in[i + 1], pts_out[i], pts_out[i + 1]
+            v.extend([[p0[0], p0[1], 0.3], [q0[0], q0[1], 0.3], [q1[0], q1[1], 0.3], [p1[0], p1[1], 0.3]])
+            f.extend([[k, k + 1, k + 2], [k, k + 2, k + 3]])
+        items.append((trimesh.Trimesh(vertices=v, faces=f), (0.62, 0.78, 0.60)))
+        # White PLA Plate 2 + Blue PETG Plate 3; base rotated +55 deg so -x rear chute aims straight at PCB
+        P = pose(yaw=-18, shoulder=65, elbow=-80, grip_open=18, with_servos=True, hardware=True, table=False)
+        base_rot = M(Rz(math.radians(55)))
+        WHITE, BLUE = (0.92, 0.92, 0.91), (0.14, 0.45, 0.80)
+        for name, (m, _) in P.items():
+            m = m.copy()
+            if name in ("base", "base_lid", "servo_base"):
+                m.apply_transform(base_rot)
+            c = COL["servo"] if name.startswith("servo_") else (HW if name.startswith("hw") else (WHITE if name in ("base", "turntable", "idler_tower") else BLUE))
+            items.append((m, c))
+        # Full-size Perma-Proto (160 x 55 mm = 6.3" x 2.1") in back-left corner, 0.25" from edges
+        px0, px1, py0, py1, pcb_z = -95.0, -40.0, -248.0, -88.0, 3.0
+        for sx in (px0 + 4, px1 - 4):
+            for sy in (py0 + 4, py1 - 4):
+                st = trimesh.creation.cylinder(radius=2.5, height=pcb_z)
+                st.apply_translation((sx, sy, pcb_z / 2))
+                items.append((st, HW))
+        items.append((box(px0, px1, py0, py1, pcb_z, pcb_z + 1.6), (0.10, 0.42, 0.22)))
+        # Barrel screw terminal + 1000 uF cap + 4x servo headers + 4x divider blocks + socketed ESP32-C6
+        items.append((box(px0 + 4, px0 + 18, py1 - 28, py1 - 2, pcb_z + 1.6, pcb_z + 13.6), (0.12, 0.48, 0.20)))
+        cap = trimesh.creation.cylinder(radius=5.0, height=16.0)
+        cap.apply_translation((px0 + 13, py1 - 36, pcb_z + 1.6 + 8.0))
+        items.append((cap, (0.12, 0.14, 0.22)))
+        for i in range(4):
+            hy = py1 - 49 - i * 11.5
+            items.append((box(px0 + 15, px0 + 19, hy - 4, hy + 4, pcb_z + 1.6, pcb_z + 10.5), (0.15, 0.15, 0.17)))
+            items.append((box(px1 - 20, px1 - 12, hy - 3, hy + 3, pcb_z + 1.6, pcb_z + 4.5), (0.76, 0.65, 0.42)))
+        items.append((box(px0 + 13, px1 - 13, py0 + 2, py0 + 58, pcb_z + 1.6, pcb_z + 9.6), (0.15, 0.15, 0.17)))
+        items.append((box(px0 + 12, px1 - 12, py0 + 1, py0 + 59, pcb_z + 9.6, pcb_z + 11.4), (0.10, 0.12, 0.15)))
+        items.append((box(px0 + 18, px1 - 18, py0 + 36, py0 + 52, pcb_z + 11.4, pcb_z + 14.5), HW))
+        items.append((box(px0 + 23, px1 - 23, py0 - 2, py0 + 6, pcb_z + 11.4, pcb_z + 14.8), HW))
+        render(items, "renders/view_board_layout.png",
+               cam_pos=(640, -540, 490), focal=(45, -50, 35),
+               title="16x12 in hardwood board: White PLA + Blue PETG arm + Full-Size Perma-Proto (91% pickup zone)",
+               size=(1400, 1000))
+        render(items, "renders/view_board_top.png",
+               cam_pos=(50, -50.8, 920), focal=(50, -50.8, 0), up=(-1, 0, 0),
+               title="Top-down layout: Base 6 in from right / 4 in from back, chute aimed at Perma-Proto",
+               size=(1300, 1000), parallel=True)
     print("done")

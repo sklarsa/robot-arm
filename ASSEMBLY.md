@@ -158,39 +158,52 @@ Choose one of two mounting methods:
 - **Option B — Weighted free-standing base:** Fill the two walled outer crescent cavities (`~224 cm³`) with ~`2 lbs` of short steel nails or `3/8"` hex nuts.
 
 Then install the base servo and lid:
-1. Seat the base MG996R onto the internal mounting posts with its wire grommet exiting through the `+x` notch and tunnel. Fasten with the **4× MG996R ear screws** (omit rubber grommets).
-2. Route the base servo wire out the `+x` chute.
+1. Seat the base MG996R onto the internal mounting posts with its wire grommet in the `+x` relief slot. Fasten with the **4× MG996R ear screws** (omit rubber grommets).
+2. **All 4 cables out one chute (cleanest routing):** Inside the `84 mm` inner cavity (`13–31 mm` clear beside the servo), gently curve the base servo cable back around the side of the servo so **all 4 cables exit together through the single `18 mm` (`−x`) rear chute** (zero wires out the front).
 3. Drop `base_lid` over the thrust ring and fasten with **`6× M3 × 8`**.
 
-*(Optional `12" × 16"` portrait board layout placing the `6.3" × 2.1"` full-size Perma-Proto directly behind the base, completely outside the `±90°` sweep zone — for landscape `16" × 12"`, set the base center `5.5"` from the back edge so the `2.1"`-deep PCB still fits behind it:)*
+#### Recommended `16" × 12"` hardwood board layout (`91%` pickup zone on wood)
+
+Place the board in **landscape (`16"` wide × `12"` deep)** with the **full-size Perma-Proto (`6.3" × 2.1"`) tucked into the back-left corner** (`0.25"` from edges) and the **base centered `6.0"` from the right edge (`10.0"` from left) and `4.0"` from the back edge (`8.0"` clear in front)**. Rotate `base` **`~55°`** so its `18 mm` rear cable chute points directly at the Perma-Proto (`~0.9"` gap between chute and PCB — the base servo shaft is centered, so `turntable` still faces straight forward).
+
+![3D board layout render](renders/view_board_layout.png)
+
+![Top-down board layout render](renders/view_board_top.png)
 
 ```text
-                    BACK EDGE (12" / 305 mm)
-          5V brick ───────────────┐       ┌── USB-C
-                                  │       │
-     ┌────────────────────────────┴───────┴────────────────┐
-     │        ┌───────────────────────────────────┐        │
-     │        │   Full-Size Perma-Proto (6.3×2.1")│        │  3.75" rear
-     │        │   Barrel + 1000µF + 4x headers +  │        │  electronics bay
-     │        │   4x 10k/10k dividers + ESP32-C6  │        │
-     │        └─────────────────▲─────────────────┘        │
-     │                          │ -x rear cable chute      │
-     │                  ╭───────┴───────╮                  │
-     │               ╭──╯               ╰──╮               │
-     │              ╱    Base (6.5" OD)     ╲              │
-     │             │  center: x=6", y=7"     │             │  16"
-     │              ╲   4x #8 wood screws   ╱              │  (406 mm)
-     │               ╰──╮  (4.6"×2.2")   ╭─╯               │
-     │                  ╰───────────────╯                  │
-     │         · · · · · · · · · · · · · · · · ·           │
-     │      ·                                     ·        │
-     │    ·          Arm front workspace            ·      │
-     │   ·       (reach ~4.6"–7.5" at z=25 mm)       ·     │
-     │  ·              9" clear in front              ·    │
-     │                                                     │
-     └─────────────────────────────────────────────────────┘
-                   FRONT EDGE (faces you)
+                       BACK EDGE (16" / 406 mm)
+       USB-C ──┐          ┌── 5V brick
+               │          │
+     ┌─────────┴──────────┴─────────────────────────────────────────────┐
+     │ ┌────────────────────────┐                 0.8"                  │
+     │ │ Full-Size Perma-Proto  │   0.9"      ╭───────────╮             │ 2.1"
+     │ │    (6.3" × 2.1")       │◄─────────╭──╯ -x chute  ╰──╮          │
+     │ │ ESP32-C6 │ Servos/Divs │         ╱    (all 4 wires)  ╲         │
+     │ └────────────────────────┘        │   Base (6.5" OD)    │        │
+     │             10.0"                 │  center: 6.0" from  │  6.0"  │ 12"
+     │◄─────────────────────────────────►│  right, 4.0" back   │◄──────►│ (305 mm)
+     │                                    ╲ 4x #8 wood screws ╱         │
+     │                                     ╰──╮ (4.6"×2.2") ╭─╯         │
+     │                                        ╰─────────────╯           │
+     │                            · · · · · · · · · · · · · · · · ·     │
+     │                          ·                                   ·   │
+     │     8.0" clear          ·      Arm pickup workspace (green)   ·  │
+     │      in front          ·       91% of 180° ring on wood!       · │
+     │                                                                  │
+     └──────────────────────────────────────────────────────────────────┘
+                       FRONT EDGE (faces you)
 ```
+
+*(Mirror left/right if you prefer the Perma-Proto in the back-right corner — back-left keeps it on the same side as the shoulder/elbow servo towers.)*
+
+**Cable lengths with the chute aimed at the Perma-Proto (`~0.9"` gap):**
+
+| Servo | Estimated run | Stock lead | Extension needed? |
+|---|---:|---:|---|
+| Base MG996R (looped inside → `-x` chute) | `~17 cm` | `30 cm` | No (`+13 cm` spare) |
+| Shoulder MG996R | `~22 cm` | `30 cm` | No (`+8 cm` spare) |
+| Elbow MG996R | `~33 cm` | `30 cm` | **Yes — 1× `30 cm` 22 AWG** (`60 cm` total) |
+| Gripper SG90 | `~44 cm` | `~25 cm` | **Yes — 1× `30 cm` 22 AWG** (`55 cm` total) |
 
 ---
 
