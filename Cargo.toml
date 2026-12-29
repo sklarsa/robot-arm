@@ -8,6 +8,10 @@ license = "MIT"
 name = "robot-arm"
 path = "src/bin/main.rs"
 
+[[bin]]
+name = "center"
+path = "src/bin/center.rs"
+
 [dependencies]
 libm = "0.2"
 qwp-embedded = { git = "https://github.com/sklarsa/qwp-embedded", rev = "fc0b56fcb99d5758962748232bf8d4a8426aa612" }

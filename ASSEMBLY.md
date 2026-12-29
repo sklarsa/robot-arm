@@ -125,23 +125,21 @@ Before plugging in the ESP32-C6 or the 5 V brick:
 
 ---
 
-## 4. Flash Firmware & Center Servos (`1500 µs`)
+## 4. Center All 4 Servos (`1500 µs`)
 
-Center every servo **before** mounting any horns so mechanical stops match firmware joint limits:
+Center every servo **before** mounting any horns so mechanical stops match firmware joint limits. A standalone centering binary ([src/bin/center.rs](src/bin/center.rs)) is included — **no Wi-Fi or `.env` needed**:
 
 ```bash
-WIFI_SSID="your-ssid" WIFI_PASSWORD="your-pass" QUESTDB_ADDR="192.168.1.10:9000" ./flash.sh /dev/ttyACM0
+./center.sh /dev/ttyACM0
 ```
 
-1. Watch the serial monitor output for the ESP32's IP address and open `http://<board-ip>/`.
-2. Plug in the 4 servos (horns still unattached) and connect the 5 V barrel power.
-3. Enable bench mode and command all 4 channels to `1500 µs`:
-   - `http://<board-ip>/cmd?c=B,1`
-   - `http://<board-ip>/cmd?c=U,0,1500`
-   - `http://<board-ip>/cmd?c=U,1,1500`
-   - `http://<board-ip>/cmd?c=U,2,1500`
-   - `http://<board-ip>/cmd?c=U,3,1500`
-4. Unplug the 5 V barrel plug once all 4 shafts have settled at center.
+It drives **`GPIO18`, `GPIO19`, `GPIO20`, and `GPIO21`** at an exact `50 Hz / 1500 µs` pulse (and prints live `GPIO0–3` ADC millivolts once per second over USB serial):
+
+1. Using either your soldered Perma-Proto **or a quick 1-servo breadboard hookup** (`5 V` brick `+`/`−` → servo Red/Brown, shared `GND` → ESP32 `GND`, servo Orange → `GPIO18`), plug in each servo **one at a time** (horns unattached).
+2. Watch the serial monitor confirm `1500/20000 us` and let each shaft snap to dead center (`~1–2 s`).
+3. Unplug `5 V` before disconnecting each servo, and avoid twisting the shafts while assembling.
+
+*(Once the arm is built and wired, flash the full Wi-Fi + HTTP + QuestDB firmware with `./flash.sh /dev/ttyACM0`.)*
 
 ---
 
@@ -160,7 +158,8 @@ Choose one of two mounting methods:
 Then install the base servo and lid:
 1. Seat the base MG996R onto the internal mounting posts with its wire grommet in the `+x` relief slot. Fasten with the **4× MG996R ear screws** (omit rubber grommets).
 2. **All 4 cables out one chute (cleanest routing):** Inside the `84 mm` inner cavity (`13–31 mm` clear beside the servo), gently curve the base servo cable back around the side of the servo so **all 4 cables exit together through the single `18 mm` (`−x`) rear chute** (zero wires out the front).
-3. Drop `base_lid` over the thrust ring and fasten with **`6× M3 × 8`**.
+3. **Install `base_lid` BEFORE mounting `turntable`!**
+   > **Important:** `base_lid`'s inner hole (`104.8 mm`) fits over `base`'s thrust ring (`104 mm`) and is **smaller than `turntable` (`124 mm`)**, so `base_lid` cannot drop over `turntable` once `turntable` is mounted. Drop `base_lid` onto `base` now (you can either bolt it down with **`6× M3 × 8`** right away and fish the other 3 servo cables through the open `18 × 24 mm` rear chute tunnel, or leave `base_lid` sitting loosely in place until the cables are routed, then tighten the `6× M3 × 8` screws — just make sure `base_lid` is already on `base` before Step 2!).
 
 #### Recommended `16" × 12"` hardwood board layout (`91%` pickup zone on wood)
 
@@ -209,6 +208,8 @@ Place the board in **landscape (`16"` wide × `12"` deep)** with the **full-size
 
 ### Step 2 — Turntable
 
+> **Check first:** Confirm `base_lid` is already sitting on `base` (it will not fit over `turntable` once mounted).
+
 1. Test-fit `turntable` onto `base`'s flat glide ring with a round disc horn in the underside pocket. Stack printed `horn_shims` inside the pocket until `turntable` rests solidly on the glide ring without hanging on the servo spline.
 2. Fasten the round disc horn into `turntable`'s underside pocket with **`4× M2 × 6`** (`3.8 mm` ceiling above the pocket keeps screw tips flush below the top surface).
 3. Lower `turntable` onto the centered base spline so the left shoulder tower is on the left (`−y`) when facing forward (`+x`).
@@ -222,7 +223,7 @@ Place the board in **landscape (`16"` wide × `12"` deep)** with the **full-size
 
 1. Mount the shoulder MG996R in `turntable`'s left tower with the output shaft at the top and wire notch at the bottom. Fasten with **4× MG996R ear screws**.
 2. Fasten a round disc horn into `upper_arm_left`'s pocket with **`4× M2 × 6`**. Cover the `~1 mm` screw tips on the inner face with a small piece of electrical tape.
-3. Press `upper_arm_left` straight **vertical (`90°`)** onto the centered (`1500 µs`) shoulder spline and tighten the **center horn screw** (keeping `idler_tower` off gives unobstructed straight screwdriver access).
+3. Press `upper_arm_left` straight **vertical (`90°`)** onto the centered (`1500 µs`) shoulder spline and tighten the **center horn screw**. *(Keep **`upper_arm_right`** and **`idler_tower`** OFF until this screw is tight so your screwdriver has straight, unobstructed access.)*
 
 ---
 
@@ -243,10 +244,10 @@ Place the board in **landscape (`16"` wide × `12"` deep)** with the **full-size
 ![Side profile showing shoulder 90 / elbow -90 alignment](renders/view_02_side.png)
 
 1. Fasten a round disc horn into `forearm_left`'s pocket with **`4× M2 × 6`** and tape over the `~1 mm` inner tips.
-2. Press `forearm_left` onto the centered (`1500 µs`) elbow spline at **`−90°`** (horizontal forward when the upper arm is straight vertical) and tighten the **center horn screw**.
+2. Press `forearm_left` onto the centered (`1500 µs`) elbow spline at **`−90°`** (horizontal forward when the upper arm is straight vertical) and tighten the **center horn screw**. *(Keep **`forearm_right`** OFF until this screw is tight!)*
 3. Bolt `bridge_fore` and `palm` between `forearm_left` and `forearm_right` with **`8× M3 × 12`** (`4` per block; heads on `forearm_right` sit flush in the counterbores).
 4. Drive **`1× M3 × 12`** from outside `upper_arm_right` through `forearm_right`'s built-in `1 mm` pivot boss as the elbow idler pivot.
-5. Route the shoulder, elbow, and gripper cables neatly down through `turntable`'s `14 × 22 mm` pass-through slot and out `base`'s rear `18 mm` (`−x`) cable chute.
+5. Route the shoulder, elbow, and gripper cables neatly down through `turntable`'s `14 × 22 mm` pass-through slot and out `base`'s rear `18 mm` (`−x`) cable chute (then tighten `base_lid`'s `6× M3 × 8` screws if you left them loose).
 
 ---
 

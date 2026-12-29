@@ -138,6 +138,7 @@ Enforced in firmware from [limits.json](limits.json) (swept across yaw and gripp
 - [render.py](render.py) — VTK render generator for documentation images
 - [src/lib.rs](src/lib.rs) — `no_std` core (kinematics, limits, planner, ADC decoding, web UI, QWP encoder, host tests)
 - [src/bin/main.rs](src/bin/main.rs) — ESP32-C6 Embassy firmware (`GPIO18–21` PWM, `GPIO0–3` ADC1, Wi-Fi, SNTP, QWP, HTTP)
+- [src/bin/center.rs](src/bin/center.rs) / [center.sh](center.sh) — standalone no-Wi-Fi `1500 µs` bench-centering firmware
 - [flash.sh](flash.sh) — build & flash script
 - [bom/](bom/) — full BOM CSV and dimensional checks
 - [print/](print/) — ready-to-slice `.3mf` plates and `.stl` parts
