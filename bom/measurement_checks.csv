@@ -4,7 +4,7 @@ SG90: ear top / horn underside,18.4 / 29.0,Measure,"Sets the gripper idler_post 
 MG996R pot wiper max voltage,~2.5–4.5 V,Measure,"Check with multimeter on bench before wiring to ESP32-C6 ADC1 (GPIO0-3); 10k/10k divider makes all clones safe."
 Control & feedback,"Direct ESP32-C6 LEDC + 4× ADC1",OK,"No PCA9685: GPIO18-21 drive PWM directly; GPIO0-3 read live pot wipers (real angle + commanded angle streamed at 50 Hz to QuestDB). Boot reads ADCs first for zero jump from any pose."
 Servo power bus,"5 V 6 A brick + barrel terminal + 1000 µF cap",OK,"Soldered 5 V/GND bus off female barrel screw terminal (no cord cutting needed; pull plug = instant kill)."
-Base mount,"Weighted hollow ballast base (164 mm OD) + 4× floor mount holes",OK,"224 cm³ walled ballast bins (~2.2 lbs nails/nuts) sealed by base_lid, or screw straight onto a hardwood board via 4× 4.5 mm floor holes (4.6×2.2 in)."
+Base mount,"164 mm OD base bolted to 16×12×1 in hardwood board",OK,"4× 4.5 mm floor mounting holes (4.6×2.2 in) fastened with #8×3/4 in pan-head wood screws; base_lid closes top ring and cable chutes with 6× M3×8."
 Turntable bearing,"Flat PLA-on-PETG glide ring",OK,"Replaces 45 steel balls + felt + grease. 10 mm wide thrust wall at r=42-52 mm carries weight & tilt; horn shims unload spline."
 Fasteners,"M3×12 (28) + M3×8 (1) + M2×6 (12)",OK,"Zero threaded rods, hacksaw, M4 bolts, nuts, or shim washers. Recessed right-cheek bridge screws clear idler_tower and upper_arm_right."
 Shoulder access,"Bolt-on slotted idler_tower (±1.5 mm)",OK,"Absorbs horn-height tolerance with zero metal shims and removes so any regular screwdriver reaches the shoulder horn screw."

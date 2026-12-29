@@ -92,26 +92,30 @@ Each servo contains an internal rotary potentiometer coupled to its output shaft
 
 Use soldered perfboard — a **60-column full-size Perma-Proto** (`6.3" × 2.1"` / `160 × 55 mm`, e.g. Adafruit `#1606`) gives generous room between servo plugs, resistor dividers, and a socketed ESP32-C6. Do not use a solderless breadboard; peak servo current (`4–6 A`) will melt breadboard clips.
 
-- **Reinforce power rails:** Solder a bare `20–22 AWG` copper wire along the back of the `+5 V` and `GND` rail pads (`cols 1–35`) to carry peak current cleanly. Check rail continuity end-to-end with your multimeter in case your board splits the rails at column 30.
+- **Split top & bottom power rails (no bare reinforcing wire needed):** Feed `+5 V` and `GND` from the barrel adapter to **both** the top `+`/`−` rails and the bottom `+`/`−` rails (2 wires to top, 2 wires to bottom), putting 2 servos on the top rails and 2 servos on the bottom rails. That halves the peak current per rail without needing extra bus wire. Check rail continuity end-to-end with your multimeter in case your board splits at column 30.
 - **Capacitor polarity:** Long leg (`+`) to `+5 V`, striped side (`−`) to `GND`.
 - **Servo header pinout:** Standard 3-pin servo connectors put **`+5 V` in the middle**: `Brown (GND)` · `Red (+5 V)` · `Orange (Signal)`. Solder four 3-pin male headers upright with 1–2 empty columns between plugs so factory servo connectors slide on and off easily.
 
 ```text
-  TOP RAILS (reinforce cols 1–35 on the back with bare 20-22 AWG wire):
-  (+) ══[+5V barrel]══[+ 1000µF]═══╦═══════╦═══════╦═══════╦═══════════════ (do NOT connect to ESP32)
-  (-) ══[GND barrel]══[- 1000µF]═╦═╬═════╦═╬═════╦═╬═════╦═╬═══════════╦══► ESP32 GND
-                                 │ │     │ │     │ │     │ │           │
-  Cols 1–6        Cols 10–28 (1–2 empty cols between plugs)   Cols 40–55 (ESP32-C6)
-  ┌──────────┐    ┌────────────────────────────────────────┐  ┌────────────────────┐
-  │ Barrel   │    │ TOP (a–e): 4x 3-pin male headers       │  │ ESP32-C6 in 2x16   │
-  │ wires +  │    │  [B][R][O] [B][R][O] [B][R][O] [B][R][O]  │ female sockets     │◄ USB-C
-  │ 1000µF   │    │   Base      Shoulder  Elbow     Grip   │  │                    │  off right
-  │ (+ opt.  │    │   O→GP18    O→GP19    O→GP20    O→GP21 │  │ Dry-fit sockets    │  edge
-  │  switch) │    │ ───────────── center gap ───────────── │  │ first; clean wire  │
-  │          │    │ BOTTOM (f–j): 4x 10k/10k pot dividers  │  │ runs on cols 30–39 │
-  │          │    │  W0─[10k]┬  W1─[10k]┬ W2─[10k]┬ W3─[10k]┬ │                    │
-  └──────────┘    │   GP0◄───┴   GP1◄───┴  GP2◄───┴  GP3◄───┴ └────────────────────┘
-  BOTTOM RAIL (-) ═══════════╩══════════╩═════════╩═════════╩══════════════ (tie to top GND)
+  TOP RAILS (2 wires from barrel adapter to top rails, 2 wires to bottom rails):
+  (+) ══[+5V barrel]══[+ 1000µF]═══╦═══════╦═══════════════════════════════ (NO wire to ESP32!)
+  (-) ══[GND barrel]══[- 1000µF]═╦═╬═════╦═╬═══════════╦═════════╦═════╦══► ESP32 GND
+                                 │ │     │ │           │         │     │
+  Cols 1–6    Cols 8–18 (2 servos)   Cols 21–33 (2 divs)   Cols 40–55 (ESP32-C6)
+  ┌────────┐  ┌───────────────────┐  ┌──────────────────┐  ┌────────────────────┐
+  │ Barrel │  │ TOP (a–e):        │  │ TOP (a–e):       │  │ ESP32-C6 in 2x16   │
+  │ wires  │  │ [B][R][O] [B][R][O]  │ W0─[10k]┬ W1─[10k]┬ │ female sockets     │◄ USB-C
+  │ + cap  │  │  Base      Shoulder  │  GP0◄───┴  GP1◄───┴ │                    │  off right
+  │ (+ opt │  │  O→GP18    O→GP19 │  │   (bottom 10k→(-))  │ Route flat jumpers │  edge
+  │ switch)│  │ ───────── center gap ───────────────────   │ cleanly underneath │
+  │        │  │  O→GP20    O→GP21 │  │   (bottom 10k→(-))  │ before plugging    │
+  │        │  │  Elbow     Gripper│  │  GP2◄───┬  GP3◄───┬ │ ESP32-C6 in!       │
+  │        │  │ [B][R][O] [B][R][O]  │ W2─[10k]┴ W3─[10k]┴ └────────────────────┘
+  └────────┘  └───────────────────┘  └──────────────────┘
+  BOTTOM RAILS:                  │ │           │         │
+  (-) ══[GND barrel]═══════════╦═╬═╩═══╦═══════╩═════════╩═════════════════
+  (+) ══[+5V barrel]═══════════╩═╬═════╩═══════════════════════════════════ (NO wire to ESP32!)
+                                 (Elbow & Gripper +5V)
 ```
 
 ### Pre-Power Safety Checks
@@ -147,19 +151,17 @@ It drives **`GPIO18`, `GPIO19`, `GPIO20`, and `GPIO21`** at an exact `50 Hz / 15
 
 ![Exploded assembly overview](renders/view_09_exploded.png)
 
-### Step 1 — Base & Mounting
+### Step 1 — Base & Hardwood Board Mounting
 
 ![Base open view](renders/view_base_open.png)
 
-Choose one of two mounting methods:
-- **Option A — Hardwood baseplate (recommended):** Screw `base` onto a `1"` hardwood board (e.g. `12" × 16"`) through its `4× 4.5 mm` floor holes (`4.6" × 2.2"` spacing) using **`4× #8 × 3/4"` (or `#8 × 1"`) pan-head wood screws** with `3/32"` pilot holes.
-- **Option B — Weighted free-standing base:** Fill the two walled outer crescent cavities (`~224 cm³`) with ~`2 lbs` of short steel nails or `3/8"` hex nuts.
+Mount `base` onto the `16" × 12" × 1"` hardwood baseplate (see layout below), then install the base servo and cover ring:
 
-Then install the base servo and lid:
-1. Seat the base MG996R onto the internal mounting posts with its wire grommet in the `+x` relief slot. Fasten with the **4× MG996R ear screws** (omit rubber grommets).
-2. **All 4 cables out one chute (cleanest routing):** Inside the `84 mm` inner cavity (`13–31 mm` clear beside the servo), gently curve the base servo cable back around the side of the servo so **all 4 cables exit together through the single `18 mm` (`−x`) rear chute** (zero wires out the front).
-3. **Install `base_lid` BEFORE mounting `turntable`!**
-   > **Important:** `base_lid`'s inner hole (`104.8 mm`) fits over `base`'s thrust ring (`104 mm`) and is **smaller than `turntable` (`124 mm`)**, so `base_lid` cannot drop over `turntable` once `turntable` is mounted. Drop `base_lid` onto `base` now (you can either bolt it down with **`6× M3 × 8`** right away and fish the other 3 servo cables through the open `18 × 24 mm` rear chute tunnel, or leave `base_lid` sitting loosely in place until the cables are routed, then tighten the `6× M3 × 8` screws — just make sure `base_lid` is already on `base` before Step 2!).
+1. **Mount `base` to the hardwood:** Position `base` at **`6.0"` from the right edge, `4.0"` from the back edge**, rotated **`~55°`** so the `18 mm` (`−x`) rear cable chute aims straight at the back-left Perma-Proto corner. Mark the `4× 4.5 mm` floor holes (`4.6" × 2.2"` spacing), drill **`3/32"` pilot holes ~`5/8"` deep**, and drive **`4× #8 × 3/4"` (or `#8 × 1"`) pan-head wood screws** by hand so you don't crack the PLA floor. Stick `4×` felt pads on the underside of the board.
+2. **Mount base servo:** Seat the base MG996R onto the internal mounting posts with its wire grommet in the `+x` relief slot. Fasten with the **4× MG996R ear screws** (omit rubber grommets).
+3. **Route base wire out the rear chute:** Inside the `84 mm` inner cavity (`13–31 mm` clear beside the servo), gently curve the base servo cable back around the side of the servo so **all 4 cables exit together through the single `18 mm` (`−x`) rear chute** (zero wires out the front).
+4. **Install `base_lid` BEFORE mounting `turntable`!**
+   > **Important:** `base_lid`'s inner hole (`104.8 mm`) fits over `base`'s thrust ring (`104 mm`) and is **smaller than `turntable` (`124 mm`)**, so `base_lid` cannot drop over `turntable` once `turntable` is mounted. Drop `base_lid` onto `base` now (either fasten it with **`6× M3 × 8`** now and fish the remaining 3 servo cables through the `18 × 24 mm` chute tunnel, or leave the screws loose until the cables are routed — just make sure `base_lid` is already sitting on `base` before Step 2!).
 
 #### Recommended `16" × 12"` hardwood board layout (`91%` pickup zone on wood)
 

@@ -14,7 +14,7 @@ A 4-DOF 3D-printed desktop robot arm controlled by an ESP32-C6 running `no_std` 
 | Payload | ~`100 g` (~`0.35 N·m` static shoulder torque at full reach) |
 | Joint limits | Base `±90°`, shoulder `0–180°`, elbow `−140°` to `0°`, gripper `0–35°` (plus coupled limits below) |
 | Joint speeds | Yaw `60°/s`, shoulder & elbow `90°/s` (discrete trapezoidal profile) |
-| Base footprint | `164 mm` (`6.5 in`) diameter; `4× 4.5 mm` floor mount holes (`116 × 56 mm` / `4.6 × 2.2 in`) + `224 cm³` internal ballast cavities |
+| Base footprint | `164 mm` (`6.5 in`) diameter; `4× 4.5 mm` floor mount holes (`116 × 56 mm` / `4.6 × 2.2 in`) bolted to a `16" × 12" × 1"` hardwood baseplate |
 | Controller | Waveshare ESP32-C6-DEV-KIT-N8 (4× 14-bit LEDC PWM, 4× 12-bit ADC1, Wi-Fi) |
 | Telemetry | `50 Hz` joint state (`arm_joints`) + `1 Hz` system metrics (`health`) to QuestDB via QWP |
 | Printed filament | ~`415 g` total across 3 plates (`0.20 mm` layers, supports OFF) |
@@ -32,28 +32,32 @@ See [bom/bom.csv](bom/bom.csv) for example product links.
 | 1 | Waveshare ESP32-C6-DEV-KIT-N8 (USB-C, headers soldered) | PWM control, ADC pot feedback, Wi-Fi, HTTP UI, QuestDB telemetry |
 | 1 | 5 V 6 A DC power supply (`5.5 × 2.1 mm` barrel plug) | Dedicated servo power rail |
 | 1 | Female `5.5 × 2.1 mm` barrel-to-screw-terminal adapter | Servo power input (unplugging barrel acts as hardware kill switch) |
-| 1 | `1000 µF` `10–16 V` electrolytic capacitor | Bulk decoupling across servo `+5 V` and `GND` bus |
+| 1 | `1000 µF` `10–16 V` electrolytic capacitor | Bulk decoupling across servo `+5 V` and `GND` rails |
 | 8 | `10 kΩ` `1/4 W` resistors | 4× `10 kΩ / 10 kΩ` voltage dividers for pot-wiper ADC feedback (`GPIO0–3`) |
-| 1 | Perfboard / Perma-Proto PCB (e.g. Adafruit Full-Size Perma-Proto, `6.3" × 2.1"`, 60 columns) | Soldered `+5 V` / `GND` bus, resistor dividers, and socketed ESP32-C6 |
-| 12 | `2.54 mm` (`0.1"`) breakaway male header pins (4× 3-pin) | Pluggable headers for the 4 servo connectors |
-| 1 set | 20–22 AWG solid/hookup wire + jumper wires | Bus bar reinforcement, PWM/ADC leads, pot-wiper taps |
+| 1 | Full-size Perma-Proto PCB (Adafruit `#1606`, `6.3" × 2.1"`, 60 columns) | Soldered `+5 V` / `GND` power rails, resistor dividers, and socketed ESP32-C6 |
+| 12 | `2.54 mm` (`0.1"`) breakaway male header pins (`4× 3-pin`) | Pluggable headers for the 4 servo connectors |
+| 4 | `2.54 mm` (`0.1"`) female header pins (`1× 4-pin` or `4× 1-pin`) | Pluggable headers for pot-wiper feedback wires |
+| 2 | 16-pin `2.54 mm` female header sockets | Socketed ESP32-C6 mounting on Perma-Proto |
+| 2 | `30 cm` `22 AWG` 3-pin JR servo extension cables (male-to-female) | Required reach for elbow MG996R and gripper SG90 |
+| 1 set | `20–22 AWG` solid-core wire + `26–28 AWG` hookup wire | Power jumpers, signal runs under ESP32, internal pot-wiper taps |
 | 1 | USB-C data cable | ESP32-C6 power, flashing, and serial monitor |
-| 1 | *(Optional)* SPST toggle/rocker switch rated `≥ 6 A` DC | Inline servo power switch |
-| 2 | *(Optional)* `30 cm` 3-pin servo extension cables (22 AWG) | Extra lead length for elbow and gripper servos |
-| 1 | *(Optional)* 2× 16-pin `2.54 mm` female header sockets | Socketed ESP32-C6 mounting on perfboard |
+| 1 | Electrical tape (e.g. 3M Scotch Super 33+) | Insulate `M2×6` inner screw tips, secure servo extension joints, wrap wire splices |
+| 1 | *(Optional)* 2-pin SPST toggle/rocker switch rated `≥ 10 A @ 12 V DC` | Inline `+5 V` servo power kill switch |
 
-### Mechanical Fasteners & Hardware
+### Baseplate, Fasteners & Mechanical Hardware
 
 All printed screw holes are sized for direct M3 self-threading (`2.65 mm` pilot) — no hex nuts, threaded rods, or metal washers are required.
 
 | Qty | Part | Purpose |
 |---:|---|---|
+| 1 | `12" × 16" × 1"` edge-glued hardwood board (e.g. ProWood) | Heavy baseplate mounting both the arm and Perma-Proto PCB |
+| 4 | `#8 × 3/4"` (or `#8 × 1"`) pan-head wood screws | Bolting `base` onto the `1"` hardwood board (`3/32"` pilot holes) |
+| 4 | Self-adhesive felt furniture pads | Underside of hardwood board to protect desk surface |
+| 4 | Small PCB spacers/washers + `#4` or `M3` wood screws | Mounting the Perma-Proto raised slightly off the hardwood |
 | 22 | `M3 × 12 mm` machine screws | Upper bridges (8), forearm bridge (4), palm (4), `idler_tower` foot (3), shoulder pivot (1), elbow pivot (1), gripper `idler_post` (1) |
 | 7 | `M3 × 8 mm` machine screws | `base_lid` (6), gripper `idler_cap` (1) |
 | 12 | `M2 × 6 mm` self-tapping screws | Round disc horns for turntable (4), shoulder (4), elbow (4) — keep 1 spare for SG90 horn |
-| 4 | `#8 × 3/4"` (or `#8 × 1"`) pan-head wood screws *(option A)* | Bolting `base` onto a `1"` hardwood baseplate (e.g. `12" × 16"`) |
-| ~2 lbs | Short steel nails or `3/8"` hex nuts *(option B)* | Internal ballast inside `base` cavities if not screwing to a board |
-| 1 | Thin rubber strip (bike inner tube / rubber band / electrical tape) | Gripper fingertip pads |
+| 1 | *(Optional)* Thin rubber strip (bike inner tube / rubber band) | High-friction pads on the inner gripper fingertips |
 
 ### Filament & Tools
 
