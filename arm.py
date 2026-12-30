@@ -648,6 +648,61 @@ def horn_shims():
     return out
 
 
+def pcb_mount():
+    """Raised mounting sled for the Adafruit Full-Size Perma-Proto (#1606, 157.48 x 50.80 mm).
+    - 3x central M3 standoff bosses at exact Eagle pitch (-74.93, 0, +74.93 mm) -> 3x M3x8 screws
+    - 6.0 mm air gap underneath so clipped solder leads never touch wood or plastic
+    - 2.0 mm perimeter support ledges along bare FR4 long edges (100% clear of power-rail pads at |y|<=22.6)
+    - 4x external wood-screw ears (4.5 mm holes) -> 4x #8 pan-head wood screws (same as base)
+    Prints 100% flat on z=0 with ZERO supports."""
+    pcb_l, pcb_w = 157.48, 50.80
+    clr = 0.40
+    in_l, in_w = pcb_l + 2 * clr, pcb_w + 2 * clr   # 158.28 x 51.60 mm
+    wall = 2.4
+    out_l, out_w = in_l + 2 * wall, in_w + 2 * wall # 163.08 x 56.40 mm
+    floor_t = 2.4
+    standoff_h = 6.0
+    seat_z = floor_t + standoff_h                   # 8.4 mm (PCB underside)
+    rim_h = seat_z + 1.8                            # 10.2 mm (flush with 1.6 mm PCB top)
+
+    # Outer tray shell + solid floor
+    tray = cq.Workplane("XY").rect(out_l, out_w).extrude(rim_h).edges("|Z").fillet(3.0)
+    # Pocket for the PCB above seat_z
+    tray = tray.cut(cq.Workplane("XY").workplane(offset=seat_z)
+                    .rect(in_l, in_w).extrude(rim_h - seat_z + 2))
+    # Deep interior cavity below seat_z leaving 2.0 mm support ledges on the bare long-edge FR4 margins
+    cav_l = in_l - 2.0
+    cav_w = in_w - 4.0   # 47.6 mm (leaves |y| in [23.8, 25.8] mm, clear of |y|<=22.6 mm solder pads!)
+    tray = tray.cut(cq.Workplane("XY").workplane(offset=floor_t)
+                    .rect(cav_l, cav_w).extrude(seat_z - floor_t + 1))
+    # Low-profile cutouts on both short ends so overhanging USB-C plugs / barrel wires clear effortlessly
+    tray = tray.cut(cq.Workplane("XY").workplane(offset=seat_z - 0.5)
+                    .rect(out_l + 4, 24.0).extrude(rim_h - seat_z + 3))
+
+    # 3x central M3 standoff bosses at exact Adafruit #1606 centerline hole positions
+    hole_xs = (-74.93, 0.0, 74.93)
+    bosses = (cq.Workplane("XY").workplane(offset=floor_t)
+              .pushPoints([(x, 0.0) for x in hole_xs]).circle(3.8).extrude(standoff_h))
+    tray = tray.union(bosses)
+    tray = tray.cut(cq.Workplane("XY").workplane(offset=seat_z - 7.0)
+                    .pushPoints([(x, 0.0) for x in hole_xs]).circle(M3_TAP / 2).extrude(8.0))
+
+    # 4x external wood-screw mounting ears (4.5 mm holes for #8 wood screws, same as base)
+    ear_t = 4.0
+    ear_r = 7.0
+    ear_y = out_w / 2 + 6.5   # 34.7 mm
+    ear_xs = (-52.0, 52.0)
+    for sx in ear_xs:
+        for sy in (-1, 1):
+            ey = sy * ear_y
+            stem = (cq.Workplane("XY").center(sx, sy * (out_w / 2 + 2.5))
+                    .rect(2 * ear_r, 8.0).extrude(ear_t))
+            pad = cq.Workplane("XY").center(sx, ey).circle(ear_r).extrude(ear_t)
+            tray = tray.union(stem).union(pad)
+            tray = tray.cut(cq.Workplane("XY").center(sx, ey).circle(4.5 / 2).extrude(ear_t + 2).translate((0, 0, -1)))
+    return tray
+
+
 # ----------------------------------------------------------------- build
 def build_all():
     b, tt_bottom, race_top = base()
@@ -669,6 +724,7 @@ def build_all():
         "idler_cap": idler_cap(),
         "gear_servo": finger_gear(True),
         "gear_idler": finger_gear(False),
+        "pcb_mount": pcb_mount(),
         "fit_test": fit_test(),
         "horn_shims": horn_shims(),
     }
