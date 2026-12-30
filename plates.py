@@ -33,11 +33,6 @@ PLATES = {
         place("idler_tower", 192, 24),
     ],
     3: [],
-    "fix": [
-        place("upper_arm_right", 20, 20),
-        place("idler_tower", 20, 70),
-        place("gear_servo", 80, 70),
-    ],
 }
 
 # Plate 3: base_lid (with palm nested inside its 105 mm center hole) + arm cheeks, bridges, gears, idler post & cap
@@ -74,7 +69,6 @@ for n, items in PLATES.items():
     for name, m in items:
         scene.add_geometry(m, node_name=name, geom_name=name)
     scene.export(f"print/plates/plate_{n}.3mf")
-    trimesh.util.concatenate([m for _, m in items]).export(f"print/plates/plate_{n}.stl")
     print(f"plate_{n}: ok={inb and not clash} lo={np.round(lo,1).tolist()} hi={np.round(hi,1).tolist()} clash={clash}")
 if not all_ok:
     raise SystemExit(1)

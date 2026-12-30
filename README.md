@@ -73,6 +73,7 @@ Ready-to-slice plates are in [print/plates/](print/plates/) and individual STLs 
 | Plate 1 | [plate_1.3mf](print/plates/plate_1.3mf) | `fit_test`, `horn_shims` | PLA or PETG — 3 walls, 20% infill (print first to verify servo/screw fits) |
 | Plate 2 | [plate_2.3mf](print/plates/plate_2.3mf) | `base`, `turntable`, `idler_tower` | PLA Basic — 4 walls, 20% Cross Hatch |
 | Plate 3 | [plate_3.3mf](print/plates/plate_3.3mf) | `base_lid`, 4 cheeks, `bridge_upper` (×2), `bridge_fore`, `palm`, `idler_post`, `idler_cap`, `gear_servo`, `gear_idler` | PETG — 4 walls, 40% Cross Hatch |
+| PCB sled | [pcb_mount.stl](print/stl/pcb_mount.stl) | `pcb_mount` (raised Adafruit `#1606` Perma-Proto sled) | PLA or PETG — 3–4 walls, 20% Cross Hatch |
 
 To modify parameters in [arm.py](arm.py) and regenerate STLs, plates, limits, and renders:
 

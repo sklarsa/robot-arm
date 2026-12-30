@@ -90,18 +90,21 @@ Each servo contains an internal rotary potentiometer coupled to its output shaft
 
 ### Perfboard / Perma-Proto Layout
 
-Use soldered perfboard — a **60-column full-size Perma-Proto** (`6.2" × 2.0"` / `157.5 × 50.8 mm`, Adafruit `#1606`) gives generous room between servo plugs, resistor dividers, and a socketed ESP32-C6. Do not use a solderless breadboard; peak servo current (`4–6 A`) will melt breadboard clips.
+![Full-size Perma-Proto wiring diagram](renders/perma_proto_wiring.png)
+
+Use soldered perfboard — a **60-column full-size Perma-Proto** (`6.2" × 2.0"` / `157.5 × 50.8 mm`, Adafruit `#1606`), mounted to the hardwood baseplate using the 3D-printed [pcb_mount.stl](print/stl/pcb_mount.stl) sled (`3× M3 × 8` for the PCB, `4× #8` wood screws into the wood). Do not use a solderless breadboard; peak servo current (`4–6 A`) will melt breadboard clips.
 
 - **Exact Adafruit `#1606` silkscreen orientation (Columns `1 → 60` left-to-right, upright text):**
   - **Top rails:** **OUTER** rail = **`(−)` Blue (`GND`)**, **INNER** rail = **`(+)` Red (`+5 V`)**
   - **Top half:** rows **`J, I, H, G, F`** (`J` near top rails, `F` near center trench)
   - **Center trench:** 3 PCB mounting holes at Col 1, Col 30/31, and Col 60 (all 4 power rails are continuous end-to-end across all 60 columns)
   - **Bottom half:** rows **`E, D, C, B, A`** (`E` near center trench, `A` near bottom rails)
-  - **Bottom rails:** **INNER** rail = **`(−)` Blue (`GND`)**, **OUTER** rail = **`(+)` Red (`+5 V`)**
+  - **Bottom rails:** **INNER** rail = **`(−)` Blue (`GND`)**, **OUTER** rail = **`(+)` Red (`+5 V`)** — leave Bottom `(+)` unused
   - Always follow the **printed red `(+)` and blue `(−)` stripes** on the PCB!
-- **Split top & bottom power rails (no bare reinforcing wire needed):** Feed `+5 V` and `GND` from the barrel adapter to **both** the top `+`/`−` rails and the bottom `+`/`−` rails (2 wires to top, 2 wires to bottom), putting 2 servos on the top rails and 2 servos on the bottom rails. That halves the peak current per rail without needing extra bus wire.
-- **Capacitor polarity:** Long leg (`+`) to red `(+)` `+5 V` rail, striped side (`−`) to blue `(−)` `GND` rail.
-- **Servo header pinout:** Standard 3-pin servo connectors put **`+5 V` in the middle**: `Brown (GND)` · `Red (+5 V)` · `Orange (Signal)`. Solder four 3-pin male headers upright with 1–2 empty columns between plugs so factory servo connectors slide on and off easily.
+- **High-current power rail reinforcement (`Cols 2 → 21`):** Adafruit `#1606` power-rail traces are `0.81 mm` (`32 mil`, 1 oz copper) — fine for normal motion (`1–2.5 A`), but reinforce the **underside** of Top `(+)` (`Cols 2–21`) and Top `(−)` (`Cols 2–20`) with a short `~5 cm` piece of bare `20–22 AWG` copper wire tack-soldered flat across the pads so full `6 A` simultaneous stall stays cool.
+- **Direct vertical servo drops (zero overlaps):** Run 4 short vertical red jumpers (`9J, 13J, 17J, 21J → Top +` inner red rail) and 4 vertical black jumpers (`8J, 12J, 16J, 20J → Top −` outer blue rail).
+- **Capacitor polarity:** Long leg (`+`) to red `(+)` inner rail, striped side (`−`) to blue `(−)` outer rail (Col 4).
+- **Servo header pinout:** Standard 3-pin servo connectors put **`+5 V` in the middle**: `Brown (GND)` · `Red (+5 V)` · `Orange (Signal)`. Pull pins `4, 8, 12` from a 15-pin male header strip (row `G`, Cols `8–22`) so factory servo connectors slide on and off easily.
 
 ```text
   TOP RAILS (Adafruit #1606, cols 1→60 left-to-right — outer is (-), inner is (+)!):
