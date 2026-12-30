@@ -230,7 +230,7 @@ Place the board in **landscape (`16"` wide × `12"` deep)** with the **full-size
 
 ![Shoulder close-up](renders/view_08_shoulder.png)
 
-1. Mount the shoulder MG996R in `turntable`'s left tower **from the outside** (servo body and ears on the outside between the two triangular fins, **metal output shaft poking INWARD at the TOP** — ignore which end the wire exits). Fasten from the outside with **`4× M3 × 8`** (or stock ear screws).
+1. Mount the shoulder MG996R in `turntable`'s left tower by pushing the **metal shaft end in from the OUTSIDE** so the **black servo ears and screw heads sit flat on the OUTSIDE face** (between the two triangular fins — **do NOT push in from the inside** or the arm shifts `5 mm` right!) with the **metal output shaft poking INWARD at the TOP** (ignore which end the wire exits). Fasten from the outside with **`4× M3 × 8`**.
 2. Fasten a round disc horn into `upper_arm_left`'s pocket (flat side in pocket, raised hub sticking OUT) with **`4× M2 × 6`**. *(Optional)* Cover the `~1 mm` screw tips on the inner face with a small piece of electrical tape.
 3. Press `upper_arm_left` straight **vertical (`90°`, closest spline tooth)** onto the centered (`1500 µs`) shoulder spline and tighten the **blunt-tip center horn screw** through the center hole. *(Keep **`upper_arm_right`** and **`idler_tower`** OFF until this screw is tight so your screwdriver has straight, unobstructed access.)*
 
@@ -240,37 +240,47 @@ Place the board in **landscape (`16"` wide × `12"` deep)** with the **full-size
 
 ![Back view showing idler tower and recessed bridge screws](renders/view_03_back.png)
 
-1. Mount the elbow MG996R into `upper_arm_left`'s top cutout **from the outside** (same orientation as the shoulder servo: servo body and ears outside, **metal output shaft poking INWARD at the TOP tip**). Fasten from the outside with **`4× M3 × 8`**.
+1. Mount the elbow MG996R into `upper_arm_left`'s top cutout by pushing the **metal shaft end in from the OUTSIDE** so the **black servo ears and screw heads sit flat on the OUTSIDE face** (same orientation as the shoulder servo: **metal output shaft poking INWARD at the TOP tip** — if mounted from the inside, `forearm_left` shifts `5 mm` right and crowds `upper_arm_right`!). Fasten from the outside with **`4× M3 × 8`**.
 2. Fasten a round disc horn into `forearm_left`'s pocket (flat side in pocket, raised hub sticking OUT) with **`4× M2 × 6`** *(optional tape over the `~1 mm` inner tips)*.
 3. *(Do this BEFORE bolting `upper_arm_right` on for wide-open screwdriver access!)* With the upper arm straight vertical, press `forearm_left` onto the centered (`1500 µs`) elbow spline at **`−90°`** (horizontal **forward**, pointing away from `turntable`'s rectangular wire slot, closest tooth) and tighten the **blunt-tip center horn screw**.
 
 ---
 
-### Step 5 — Upper Arm Right Cheek, `idler_tower`, Forearm Right Cheek & `palm`
-
-![Side profile showing shoulder 90 / elbow -90 alignment](renders/view_02_side.png)
-
-1. Bolt both `bridge_upper` blocks between `upper_arm_left` and `upper_arm_right` (recessed counterbores on `upper_arm_right` face **outward**) using **`M3 × 10`** (or **`M3 × 8`** on the counterbored right side, `M3 × 10` / `M3 × 12` on the left side — `M3 × 12` bottoms out in the recessed counterbore holes).
-2. Fit `idler_tower` over `upper_arm_right`'s shoulder pivot (built-in `1 mm` integral boss faces inward toward `upper_arm_right`).
-3. Drive **`1× M3 × 12`** from outside `idler_tower` into `upper_arm_right` as the shoulder idler pivot.
-4. Slide `idler_tower` along its `±1.5 mm` base slots until snug with smooth, bind-free rotation, then lock it to `turntable` with **`3× M3 × 12`** (or `M3 × 10`).
-5. Bolt `bridge_fore` (middle) and `palm` (tip, flat gear deck UP) between `forearm_left` and `forearm_right` (recessed counterbores and built-in `1 mm` elbow pivot boss on `forearm_right` face **outward**) using **`M3 × 10`** (or **`M3 × 8`** on the counterbored right side).
-6. Drive **`1× M3 × 12`** from outside `upper_arm_right` through `forearm_right`'s built-in `1 mm` pivot boss as the elbow idler pivot.
-7. Route the shoulder, elbow, and gripper cables neatly down through `turntable`'s `14 × 22 mm` pass-through slot and out `base`'s rear `18 mm` (`−x`) cable chute (then tighten `base_lid`'s `6× M3 × 8` screws if you left them loose).
-
----
-
-### Step 6 — Gripper
+### Step 5 — Bench-Assemble the Gripper on `palm` (Much Easier Before Mounting!)
 
 ![Gripper assembly close-up](renders/view_07_gripper.png)
 
-1. Insert the SG90 micro servo from below `palm` (ears flat on underside, shaft poking UP near the front tip) and fasten with its **2× SG90 ear screws**.
-2. Poke out the `0.2 mm` sacrificial bridge in `gear_servo`'s center hole, seat the **single-arm SG90 horn** into the underside slot (arm pointing **along the finger**; trim tip if longer than `16.5 mm`), press both onto the centered (`1500 µs`) SG90 spline with the finger closed (`0°`), and secure with the SG90 horn screw *(use a spare `M2 × 6` if the included `M2 × 4` screw is too short)*.
-3. Set `idler_post` on top of `palm`'s adjustment slot and thread **`1× M3 × 12`** loosely up from underneath `palm`.
-4. Slide `gear_idler` onto `idler_post` so the two finger tips meet cleanly when closed.
-5. Slip a strip of standard printer paper between the meshing gear teeth to set backlash, slide `idler_post` snug against the paper, tighten the bottom `M3 × 12`, and pull the paper out.
-6. Retain `gear_idler` on top with `idler_cap` and **`1× M3 × 8`**.
-7. *(Optional)* Wrap thin rubber strips or electrical tape on the inner fingertip faces for grip.
+Build the entire gripper flat on the workbench before bolting `palm` onto the forearm:
+
+1. **Mount SG90:** Push the centered SG90 **up from underneath `palm`** so its ears sit flat on the underside and the **white output shaft sticks UP near the front tip** (lined up sideways with the oval slot — ignore which end the wire exits; keep the wire underneath `palm`). Fasten from underneath with the **2× pointy SG90 ear screws**.
+2. **Mount `gear_servo`:**
+   - Poke straight down through the top center hole of `gear_servo` (small Phillips driver or `2 mm` hex key) to pop the thin `0.2 mm` sacrificial bridge.
+   - Snip `~2–3 mm` off the skinny tip of the **white single-arm SG90 horn** (and shave the tapered sides lightly if tight) until it drops flat into `gear_servo`'s underside slot.
+   - Press the trimmed horn onto the centered (`1500 µs`) SG90 shaft **by itself first**, pointing straight forward (`0°`, closed).
+   - Drop `gear_servo` straight down over the horn (teeth at the bottom, fingertip pad facing **right/inward**) and secure lightly with **`1× M2 × 6`** *(the stock `4 mm` SG90 screw is too short through the hub floor)*.
+3. **Mount `gear_idler`:**
+   - Set `idler_post` (**wider base DOWN, skinny pin UP**) on top of `palm`'s oval slot and thread **`1× M3 × 8`** loosely up from underneath `palm`.
+   - Drop `gear_idler` onto `idler_post` (teeth at bottom, fingertip pad facing **left/inward**) so both fingertips meet cleanly straight ahead.
+   - Slip a strip of standard printer paper between the meshing gear teeth to set backlash, slide `idler_post` snug against the paper, tighten the bottom **`M3 × 8`**, and pull the paper out.
+   - Retain `gear_idler` on top with `idler_cap` and **`1× M3 × 8`** (or `M3 × 6`), snug without pinching.
+4. *(Optional)* Wrap thin rubber strips or electrical tape on the inner fingertip faces for grip.
+
+---
+
+### Step 6 — Close Upper Arm, `idler_tower`, Forearm & `palm`
+
+![Side profile showing shoulder 90 / elbow -90 alignment](renders/view_02_side.png)
+
+1. **Close the upper arm:** Bolt both `bridge_upper` blocks (`46 mm` long) between `upper_arm_left` and `upper_arm_right` (recessed counterbores on `upper_arm_right` face **outward**, smaller `2.65 mm` shoulder hole at the bottom, larger `3.4 mm` elbow hole at the top) using **`8× M3 × 10`** (or `M3 × 8` on the recessed side — `M3 × 12` bottoms out in the `8.5 mm` blind holes).
+2. **Install `idler_tower`:** Set `idler_tower` on `turntable`'s right side with the **tall wall OUTSIDE the 3 screw holes**, the **3-slot foot pointing INWARD**, and the inward pivot snout touching `upper_arm_right`'s bottom (`2.65 mm`) shoulder hole.
+   - Drop **`1× M3 × 12`** into the deep circular pocket on the outside back of `idler_tower` and thread it into `upper_arm_right` (snug, not pinching — it pivots freely).
+   - Lock the foot down into `turntable` using the **2 outer slots** with **`2× M3 × 10`** *(skip the middle slot under the 45° rib)*.
+3. **Close the forearm with the assembled `palm`:**
+   - Position the assembled `palm` at the front tip of `forearm_left` with the **flat paddle along the bottom** and the **thick mounting block sticking up** (SG90 on the left, `idler_post` on the right).
+   - Sandwich `bridge_fore` (short `26 mm` block, middle) and `palm` (front tip) between `forearm_left` and `forearm_right` (the 2 recesses and built-in `1 mm` elbow pivot boss on `forearm_right` face **outward**).
+   - Fasten all **6 flat holes** (`forearm_left` ×4 + front 2 `palm` holes on `forearm_right`) with **`M3 × 10`**, and the **2 recessed middle holes** on `forearm_right` with **`M3 × 8`** (or `M3 × 10`).
+4. **Elbow idler pivot:** Drive **`1× M3 × 10`** (or `M3 × 12`) from outside `upper_arm_right` through its top `3.4 mm` hole into `forearm_right`'s built-in `1 mm` pivot boss (snug, not pinching).
+5. **Cable routing:** Route the shoulder, elbow, and gripper cables neatly down through `turntable`'s `14 × 22 mm` pass-through slot and out `base`'s rear `18 mm` (`−x`) cable chute (then tighten `base_lid`'s `6× M3 × 8` screws if you left them loose).
 
 ---
 
