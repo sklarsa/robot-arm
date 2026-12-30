@@ -33,6 +33,10 @@ PLATES = {
         place("idler_tower", 192, 24),
     ],
     3: [],
+    "fix": [
+        place("upper_arm_right", 20, 20),
+        place("idler_tower", 20, 70),
+    ],
 }
 
 # Plate 3: base_lid (with palm nested inside its 105 mm center hole) + arm cheeks, bridges, gears, idler post & cap

@@ -353,39 +353,61 @@ def turntable():
 
 
 def idler_tower():
-    """Bolt-on right shoulder tower: slotted base (+-1.5 mm along y) absorbs horn-height error with ZERO shims,
-    and removes completely so ANY regular screwdriver reaches the shoulder horn screw."""
+    """Bolt-on right shoulder tower: inward-extending foot with long +-4.25 mm slots and an outward wall
+    so the tower clears taller MG996R clones (covers arm widths from original 28.2 mm out to 36.2 mm,
+    i.e. down to 5 mm from the turntable hole centers to upper_arm_right) with zero turntable reprint.
+    Prints 100% upright on z=0 with ZERO supports."""
     sz = SHOULDER_LOCAL_Z - TT_T   # height above turntable top = SHOULDER_Z (38.0 mm)
-    foot_t = 5.0                   # M3x12 goes through 5 mm foot + 6 mm into turntable = 11 mm!
+    foot_t = 5.0                   # M3x10 goes through 5 mm foot + 5 mm into turntable's 6 mm blind hole
     wall_h = sz + 13.0
-    # Upright wall at y in [0, IDLER_TOWER_T] (local y = world y - yTR_in)
-    w = cq.Workplane("XY").center(0, IDLER_TOWER_T / 2).rect(38, IDLER_TOWER_T).extrude(wall_h)
+    wall_y0 = 16.0                 # wall sits outside the 3 screw heads (clear even at max inward slide)
+    wall_t = 5.5
+    wall_y1 = wall_y0 + wall_t     # 21.5 mm
+    foot_y0 = -1.0
+    foot_w = 40.0                  # +-20 mm so side gussets at x=+-17..20 clear M3 heads at x=+-14
+
+    # Upright wall at y in [wall_y0, wall_y1] (local y = world y - yTR_in, boss tip at y = -BOSS_GAP)
+    w = cq.Workplane("XY").center(0, (wall_y0 + wall_y1) / 2).rect(foot_w, wall_t).extrude(wall_h)
     w = w.edges("|Y and >Z").fillet(8)
-    # Foot extending outward (+y) for 3x M3x12 mounting slots
-    foot_y0 = 0.0
-    foot_y1 = IDLER_TOWER_T + IDLER_FOOT_W
-    foot = cq.Workplane("XY").center(0, (foot_y0 + foot_y1) / 2).rect(38, foot_y1 - foot_y0).extrude(foot_t)
+
+    # Foot extending inward (-y) from wall_y1 down to foot_y0 for 3x long M3 slots
+    foot = cq.Workplane("XY").center(0, (foot_y0 + wall_y1) / 2).rect(foot_w, wall_y1 - foot_y0).extrude(foot_t)
     w = w.union(foot)
-    # Side gussets on outer side (clear of the 3 bolt slots at x = -14, 0, 14)
-    for x in (-19.0, 19.0 - 3.5):
+
+    # Outer side gussets (x in [-20,-17] and [17,20], clear of the 3 bolt slots at x = -14, 0, 14)
+    for x in (-foot_w / 2, foot_w / 2 - 3.0):
         g = (cq.Workplane("YZ", origin=(x, 0, 0))
-             .polyline([(IDLER_TOWER_T, foot_t), (foot_y1 - 1, foot_t), (IDLER_TOWER_T, 24.0)]).close().extrude(3.5))
+             .polyline([(wall_y0, foot_t), (foot_y0 + 1.0, foot_t), (wall_y0, 22.0)]).close().extrude(3.0))
         w = w.union(g)
-    # Built-in 1.0 mm pivot boss on inner face (-y): replaces metal washers!
-    # Wait: to print with zero supports, print idler_tower lying on its BACK (+y wall? No, foot sticks +y!).
-    # Print idler_tower UPRIGHT (foot flat on bed z=0)! Then the 1.0 mm boss on y=0 sticks out only 1.0 mm
-    # (easily prints with a 45-deg bottom chamfer, zero supports!).
-    boss_r = 4.5
+
+    # Inward-reaching pivot snout from wall_y0 (16.0) to y = 0.0, plus 1.0 mm boss to y = -1.0,
+    # supported underneath by a 45-deg self-supporting rib (zero supports needed!)
+    snout_r = 6.0
+    snout = (cq.Workplane("XZ", origin=(0, wall_y0, 0))
+             .center(0, sz).circle(snout_r).extrude(wall_y0))
     boss = (cq.Workplane("XZ", origin=(0, 0, 0))
-            .center(0, sz).circle(boss_r).extrude(BOSS_GAP))   # extrudes toward -y (normal of XZ is -Y)
-    w = w.union(boss)
-    # Horizontal M3 self-threading teardrop hole through wall + boss (M3x12 comes from upper_arm_right into tower)
-    w = w.cut(teardrop(cq.Workplane("XZ", origin=(0, IDLER_TOWER_T + 1, 0)), M3_TAP_H, [(0, sz)])
-              .extrude(IDLER_TOWER_T + BOSS_GAP + 2))
-    # 3x slotted M3 clearance holes in foot (slot along y by +-IDLER_SLOT)
-    slot_y = IDLER_MOUNT_Y - yTR_in
+            .center(0, sz).circle(4.5).extrude(BOSS_GAP))
+    rib_w = 10.0
+    rib = (cq.Workplane("YZ", origin=(-rib_w / 2, 0, 0))
+           .polyline([(wall_y0, sz), (0.0, sz), (0.0, sz - snout_r),
+                      (wall_y0, sz - snout_r - wall_y0)]).close().extrude(rib_w))
+    w = w.union(snout).union(boss).union(rib)
+
+    # Horizontal M3 clearance teardrop through boss+snout + deep 7.5 mm outer counterbore leaving
+    # 7.0 mm of solid wall+boss so a standard 1x M3x12 reaches 5 mm cleanly into upper_arm_right!
+    w = w.cut(teardrop(cq.Workplane("XZ", origin=(0, wall_y1 + 1, 0)), M3_H, [(0, sz)])
+              .extrude(wall_y1 + BOSS_GAP + 2))
+    cb_depth = wall_y1 - 6.0       # leaves 6.0 mm snout + 1.0 mm boss = 7.0 mm under M3x12 head
+    w = w.cut(cq.Workplane("XZ", origin=(0, wall_y1 + 1, 0))
+              .center(0, sz).circle(7.5 / 2).extrude(cb_depth + 1))
+
+    # 3x long M3 clearance slots in foot: slot centers span local y = 4.0..12.5 mm (center 8.25, +-4.25 mm)
+    # -> aligns with existing turntable holes at world y=41.2 for arm outer face yUR in [27.7, 36.2 mm]!
+    slot_y = 8.25
+    slot_half = 4.25
     for x in IDLER_MOUNT_XS:
-        w = w.cut(cq.Workplane("XY").center(x, slot_y).slot2D(M3 + 2 * IDLER_SLOT, M3, angle=90).extrude(foot_t + 2).translate((0, 0, -1)))
+        w = w.cut(cq.Workplane("XY").center(x, slot_y)
+                  .slot2D(M3 + 2 * slot_half, M3, angle=90).extrude(foot_t + 2).translate((0, 0, -1)))
     return w
 
 
@@ -409,7 +431,7 @@ def cheek(length, servo_at_tip=False, horn_at_root=False, idler_root=False, idle
         else:
             c = c.cut(cq.Workplane("XY").circle(M3_TAP / 2).extrude(T + 2).translate((0, 0, -1)))
     if idler_tip:
-        c = c.cut(cq.Workplane("XY").circle(M3 / 2).extrude(T + 2).translate((0, 0, -1)))
+        c = c.cut(cq.Workplane("XY").center(length, 0).circle(M3 / 2).extrude(T + 2).translate((0, 0, -1)))
     b_pts = []
     for x in bridge_xs:
         b_pts += [(x, 7.5), (x, -7.5)]
@@ -624,10 +646,6 @@ def build_all():
     b, tt_bottom, race_top = base()
     # Note: fix idler_tower hole size to M3_H (clearance) so M3x12 passes through idler_tower into upper_arm_right M3_TAP!
     it = idler_tower()
-    # Re-open idler_tower pivot hole to M3_H clearance for easy exterior M3x12 assembly
-    sz = SHOULDER_LOCAL_Z - TT_T
-    it = it.cut(teardrop(cq.Workplane("XZ", origin=(0, IDLER_TOWER_T + 1, 0)), M3_H, [(0, sz)])
-                .extrude(IDLER_TOWER_T + BOSS_GAP + 2))
     parts = {
         "base": b,
         "base_lid": base_lid(),
