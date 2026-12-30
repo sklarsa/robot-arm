@@ -90,32 +90,40 @@ Each servo contains an internal rotary potentiometer coupled to its output shaft
 
 ### Perfboard / Perma-Proto Layout
 
-Use soldered perfboard — a **60-column full-size Perma-Proto** (`6.3" × 2.1"` / `160 × 55 mm`, e.g. Adafruit `#1606`) gives generous room between servo plugs, resistor dividers, and a socketed ESP32-C6. Do not use a solderless breadboard; peak servo current (`4–6 A`) will melt breadboard clips.
+Use soldered perfboard — a **60-column full-size Perma-Proto** (`6.2" × 2.0"` / `157.5 × 50.8 mm`, Adafruit `#1606`) gives generous room between servo plugs, resistor dividers, and a socketed ESP32-C6. Do not use a solderless breadboard; peak servo current (`4–6 A`) will melt breadboard clips.
 
-- **Split top & bottom power rails (no bare reinforcing wire needed):** Feed `+5 V` and `GND` from the barrel adapter to **both** the top `+`/`−` rails and the bottom `+`/`−` rails (2 wires to top, 2 wires to bottom), putting 2 servos on the top rails and 2 servos on the bottom rails. That halves the peak current per rail without needing extra bus wire. Check rail continuity end-to-end with your multimeter in case your board splits at column 30.
-- **Capacitor polarity:** Long leg (`+`) to `+5 V`, striped side (`−`) to `GND`.
+- **Exact Adafruit `#1606` silkscreen orientation (Columns `1 → 60` left-to-right, upright text):**
+  - **Top rails:** **OUTER** rail = **`(−)` Blue (`GND`)**, **INNER** rail = **`(+)` Red (`+5 V`)**
+  - **Top half:** rows **`J, I, H, G, F`** (`J` near top rails, `F` near center trench)
+  - **Center trench:** 3 PCB mounting holes at Col 1, Col 30/31, and Col 60 (all 4 power rails are continuous end-to-end across all 60 columns)
+  - **Bottom half:** rows **`E, D, C, B, A`** (`E` near center trench, `A` near bottom rails)
+  - **Bottom rails:** **INNER** rail = **`(−)` Blue (`GND`)**, **OUTER** rail = **`(+)` Red (`+5 V`)**
+  - Always follow the **printed red `(+)` and blue `(−)` stripes** on the PCB!
+- **Split top & bottom power rails (no bare reinforcing wire needed):** Feed `+5 V` and `GND` from the barrel adapter to **both** the top `+`/`−` rails and the bottom `+`/`−` rails (2 wires to top, 2 wires to bottom), putting 2 servos on the top rails and 2 servos on the bottom rails. That halves the peak current per rail without needing extra bus wire.
+- **Capacitor polarity:** Long leg (`+`) to red `(+)` `+5 V` rail, striped side (`−`) to blue `(−)` `GND` rail.
 - **Servo header pinout:** Standard 3-pin servo connectors put **`+5 V` in the middle**: `Brown (GND)` · `Red (+5 V)` · `Orange (Signal)`. Solder four 3-pin male headers upright with 1–2 empty columns between plugs so factory servo connectors slide on and off easily.
 
 ```text
-  TOP RAILS (2 wires from barrel adapter to top rails, 2 wires to bottom rails):
-  (+) ══[+5V barrel]══[+ 1000µF]═══╦═══════╦═══════════════════════════════ (NO wire to ESP32!)
-  (-) ══[GND barrel]══[- 1000µF]═╦═╬═════╦═╬═══════════╦═════════╦═════╦══► ESP32 GND
-                                 │ │     │ │           │         │     │
-  Cols 1–6    Cols 8–18 (2 servos)   Cols 21–33 (2 divs)   Cols 40–55 (ESP32-C6)
-  ┌────────┐  ┌───────────────────┐  ┌──────────────────┐  ┌────────────────────┐
-  │ Barrel │  │ TOP (a–e):        │  │ TOP (a–e):       │  │ ESP32-C6 in 2x16   │
-  │ wires  │  │ [B][R][O] [B][R][O]  │ W0─[10k]┬ W1─[10k]┬ │ female sockets     │◄ USB-C
-  │ + cap  │  │  Base      Shoulder  │  GP0◄───┴  GP1◄───┴ │                    │  off right
-  │ (+ opt │  │  O→GP18    O→GP19 │  │   (bottom 10k→(-))  │ Route flat jumpers │  edge
-  │ switch)│  │ ───────── center gap ───────────────────   │ cleanly underneath │
-  │        │  │  O→GP20    O→GP21 │  │   (bottom 10k→(-))  │ before plugging    │
-  │        │  │  Elbow     Gripper│  │  GP2◄───┬  GP3◄───┬ │ ESP32-C6 in!       │
-  │        │  │ [B][R][O] [B][R][O]  │ W2─[10k]┴ W3─[10k]┴ └────────────────────┘
-  └────────┘  └───────────────────┘  └──────────────────┘
-  BOTTOM RAILS:                  │ │           │         │
-  (-) ══[GND barrel]═══════════╦═╬═╩═══╦═══════╩═════════╩═════════════════
-  (+) ══[+5V barrel]═══════════╩═╬═════╩═══════════════════════════════════ (NO wire to ESP32!)
-                                 (Elbow & Gripper +5V)
+  TOP RAILS (Adafruit #1606, cols 1→60 left-to-right — outer is (-), inner is (+)!):
+  (-) BLUE ══[GND barrel]══[- 1000µF]═╦═══════╦═══════════╦═════════╦═════╦══► ESP32 GND
+  (+) RED  ══[+5V barrel]══[+ 1000µF]═╬═╦═════╬═╦═════════╬═════════╬═════╬═══ (NO wire to ESP32!)
+                                      │ │     │ │         │         │
+  Cols 1–6    Cols 8–18 (2 servos)     Cols 21–33 (2 divs)   Cols 40–55 (ESP32-C6)
+  ┌────────┐  ┌─────────────────────┐  ┌──────────────────┐  ┌────────────────────┐
+  │ Barrel │  │ TOP (rows J–F):     │  │ TOP (rows J–F):  │  │ ESP32-C6 in 2x16   │
+  │ wires  │  │ [B][R][O] [B][R][O] │  │ W0─[10k]┬ W1─[10k]┬ │ female sockets     │◄ USB-C
+  │ + cap  │  │  Base      Shoulder │  │  GP0◄───┴  GP1◄───┴ │                    │  off right
+  │ (+ opt │  │  O→GP18    O→GP19   │  │  (bottom 10k→(-))│  │ Route flat jumpers │  edge
+  │ switch)│  │ ───────── center trench (mount holes 1/30/60) ──────────────────  │
+  │        │  │  O→GP20    O→GP21   │  │  (bottom 10k→(-))│  │ cleanly underneath │
+  │        │  │  Elbow     Gripper  │  │  GP2◄───┬  GP3◄───┬ │ before plugging    │
+  │        │  │ [B][R][O] [B][R][O] │  │ W2─[10k]┴ W3─[10k]┴ │ ESP32-C6 in!       │
+  │        │  │ BOTTOM (rows E–A):  │  │ BOTTOM (rows E–A)│  └────────────────────┘
+  └────────┘  └─────────────────────┘  └──────────────────┘
+  BOTTOM RAILS (inner is (-), outer is (+)):
+  (-) BLUE ══[GND barrel]═════════════╦═══════╦═══════════╦═════════╦═════════
+  (+) RED  ══[+5V barrel]═════════════╩═╦═════╩═╦═════════╩═════════╩═════════ (NO wire to ESP32!)
+                                        (Elbow & Gripper +5V)
 ```
 
 ### Pre-Power Safety Checks
