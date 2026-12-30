@@ -585,10 +585,17 @@ def finger_gear(servo_side=True):
     tipblk = cq.Workplane("XY").center(FINGER_L - 6, side * (f_w / 2 + 3.5 - 0.01)).rect(12, 7).extrude(f_h)
     g = g.union(finger).union(hub).union(tipblk)
     if servo_side:
-        g = g.cut(cq.Workplane("XY").circle(3.8).extrude(3.0))
-        g = g.cut(cq.Workplane("XY").center(-8, 0).rect(16, 5.2).extrude(1.8))
-        g = g.cut(cq.Workplane("XY").circle(1.2).extrude(30))
-        g = g.cut(cq.Workplane("XY").circle(2.8).extrude(30).translate((0, 0, 4.0)))
+        # Reinforce finger root (x=0..18, y=+-4.5) so the +x SG90 single-arm horn pocket stays 100%
+        # inside solid plastic and NEVER cuts into any gear teeth!
+        root_pad = cq.Workplane("XY").center(9.0, 0).rect(18.0, 9.0).extrude(f_h)
+        g = g.union(root_pad)
+        # Underside SG90 hub recess (3.0 mm deep) + +x arm slot (16.5 x 5.4 x 2.0 mm deep)
+        g = g.cut(cq.Workplane("XY").circle(3.9).extrude(3.0))
+        g = g.cut(cq.Workplane("XY").center(8.25, 0).rect(16.5, 5.4).extrude(2.0))
+        # Center screw hole starts at z=3.2 (0.2 mm sacrificial bridge layer over the hub recess so FDM
+        # prints clean straight bridge lines instead of mid-air spaghetti — poke through with SG90 screw!)
+        g = g.cut(cq.Workplane("XY").circle(1.25).extrude(30).translate((0, 0, 3.2)))
+        g = g.cut(cq.Workplane("XY").circle(2.8).extrude(30).translate((0, 0, 4.4)))
     else:
         g = g.cut(cq.Workplane("XY").circle(IDLER_GEAR_BORE / 2).extrude(30))
     return g

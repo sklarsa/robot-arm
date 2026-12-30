@@ -36,6 +36,7 @@ PLATES = {
     "fix": [
         place("upper_arm_right", 20, 20),
         place("idler_tower", 20, 70),
+        place("gear_servo", 80, 70),
     ],
 }
 

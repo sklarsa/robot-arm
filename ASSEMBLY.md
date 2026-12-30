@@ -265,7 +265,7 @@ Place the board in **landscape (`16"` wide × `12"` deep)** with the **full-size
 ![Gripper assembly close-up](renders/view_07_gripper.png)
 
 1. Insert the SG90 micro servo from below `palm` (ears flat on underside, shaft poking UP near the front tip) and fasten with its **2× SG90 ear screws**.
-2. Seat the **single-arm SG90 horn** into the underside slot of `gear_servo` (arm pointing away from the finger; trim tip if longer than `16 mm`), press both onto the centered (`1500 µs`) SG90 spline with the finger closed (`0°`), and secure with the SG90 horn screw *(use a spare `M2 × 6` if the included `M2 × 4` screw is too short)*.
+2. Poke out the `0.2 mm` sacrificial bridge in `gear_servo`'s center hole, seat the **single-arm SG90 horn** into the underside slot (arm pointing **along the finger**; trim tip if longer than `16.5 mm`), press both onto the centered (`1500 µs`) SG90 spline with the finger closed (`0°`), and secure with the SG90 horn screw *(use a spare `M2 × 6` if the included `M2 × 4` screw is too short)*.
 3. Set `idler_post` on top of `palm`'s adjustment slot and thread **`1× M3 × 12`** loosely up from underneath `palm`.
 4. Slide `gear_idler` onto `idler_post` so the two finger tips meet cleanly when closed.
 5. Slip a strip of standard printer paper between the meshing gear teeth to set backlash, slide `idler_post` snug against the paper, tighten the bottom `M3 × 12`, and pull the paper out.
