@@ -11,7 +11,7 @@ use esp_backtrace as _;
 use esp_hal::{
     analog::adc::{Adc, AdcCalCurve, AdcConfig, Attenuation},
     clock::CpuClock,
-    gpio::DriveMode,
+    gpio::{DriveMode, Input, InputConfig, Pull},
     ledc::{
         LSGlobalClkSource, Ledc, LowSpeed,
         channel::{self, ChannelHW, ChannelIFace},
@@ -80,6 +80,10 @@ async fn main(_spawner: Spawner) -> ! {
             .unwrap();
     }
 
+    let boot_btn = Input::new(peripherals.GPIO9, InputConfig::default().with_pull(Pull::Up));
+
+    let duty_1300 = us_to_duty(1300.0);
+    let duty_1700 = us_to_duty(1700.0);
     let duty_1500 = us_to_duty(1500.0);
     let mut ch0 = ledc.channel(channel::Number::Channel0, peripherals.GPIO18);
     let mut ch1 = ledc.channel(channel::Number::Channel1, peripherals.GPIO19);
@@ -92,10 +96,27 @@ async fn main(_spawner: Spawner) -> ! {
             drive_mode: DriveMode::PushPull,
         })
         .unwrap();
-        ch.set_duty_hw(duty_1500);
     }
 
-    // Measure actual GPIO18 pulse width on boot to confirm exact 1500 / 20000 us
+    macro_rules! set_all {
+        ($duty:expr) => {{
+            ch0.set_duty_hw($duty);
+            ch1.set_duty_hw($duty);
+            ch2.set_duty_hw($duty);
+            ch3.set_duty_hw($duty);
+        }};
+    }
+
+    // Wiggle 1300 -> 1700 -> 1500 us on boot so you can see/hear the servo move and confirm centering
+    info!("center: wiggle test 1300 -> 1700 -> 1500 us");
+    set_all!(duty_1300);
+    Timer::after_millis(450).await;
+    set_all!(duty_1700);
+    Timer::after_millis(450).await;
+    set_all!(duty_1500);
+    Timer::after_millis(50).await;
+
+    // Measure actual GPIO18 pulse width to confirm exact 1500 / 20000 us
     {
         let io_mux = unsafe { &*esp_hal::peripherals::IO_MUX::ptr() };
         io_mux.gpio(18).modify(|_, w| w.fun_ie().set_bit());
@@ -110,7 +131,7 @@ async fn main(_spawner: Spawner) -> ! {
         while !read18() && Instant::now() < deadline {}
         let t_rise2 = Instant::now();
         info!(
-            "center: GPIO18..21 holding 1500 us (measured GPIO18: {}/{} us). Plug in servos to center.",
+            "center: GPIO18..21 holding 1500 us (measured GPIO18: {}/{} us). Press BOOT to re-wiggle.",
             t_fall.saturating_duration_since(t_rise1).as_micros(),
             t_rise2.saturating_duration_since(t_rise1).as_micros()
         );
@@ -126,12 +147,28 @@ async fn main(_spawner: Spawner) -> ! {
         }};
     }
 
+    let mut ticks = 0u32;
     loop {
-        let r0 = read_ch!(adc_p0);
-        let r1 = read_ch!(adc_p1);
-        let r2 = read_ch!(adc_p2);
-        let r3 = read_ch!(adc_p3);
-        info!("center: 1500 us active | ADC GPIO0..3 = [{r0}, {r1}, {r2}, {r3}] mV");
-        Timer::after_secs(1).await;
+        if boot_btn.is_low() {
+            info!("center: BOOT pressed -> wiggle 1300 -> 1700 -> 1500 us");
+            set_all!(duty_1300);
+            Timer::after_millis(450).await;
+            set_all!(duty_1700);
+            Timer::after_millis(450).await;
+            set_all!(duty_1500);
+            while boot_btn.is_low() {
+                Timer::after_millis(20).await;
+            }
+            info!("center: holding 1500 us");
+        }
+        if ticks % 50 == 0 {
+            let r0 = read_ch!(adc_p0);
+            let r1 = read_ch!(adc_p1);
+            let r2 = read_ch!(adc_p2);
+            let r3 = read_ch!(adc_p3);
+            info!("center: 1500 us active | ADC GPIO0..3 = [{r0}, {r1}, {r2}, {r3}] mV");
+        }
+        ticks = ticks.wrapping_add(1);
+        Timer::after_millis(20).await;
     }
 }
