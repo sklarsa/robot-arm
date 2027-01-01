@@ -230,8 +230,10 @@ def helical_thread(major_d, pitch, length, radial_offset=0.0, n_pts=32, lead_cha
 # ----------------------------------------------------------------- parts
 def base():
     """Weighted ballast base (164 mm OD): holds base MG996R vertically, flat printed thrust ring on top,
-    and two large walled crescent ballast bins (~240 cm3, holds 2-2.5 lbs of HD nails/nuts) isolated from
-    the +x / -x cable chutes. Prints 100% flat on z=0 with ZERO supports; closes with screw-on base_lid."""
+    and a walled crescent ballast cavity isolated from the single -x (18 mm) rear cable chute.
+    Both servo mounting posts are split into full-height pillars (5.8 mm wire-grommet slot on both ends)
+    so MG996R clones with either shaft-side or far-side wire exits drop in with the metal shaft dead-center.
+    Prints 100% flat on z=0 with ZERO supports; closes with screw-on base_lid."""
     turntable_bottom = TT_BOTTOM_WORLD
     race_top = turntable_bottom
     r_out = BASE_D / 2.0
@@ -245,12 +247,10 @@ def base():
     # Outer ballast bin retaining wall (r = 78.5..82.0 mm, z = 0..28 mm)
     b = b.union(cq.Workplane("XY").circle(r_out).circle(r_out - BALLAST_WALL).extrude(BALLAST_H))
 
-    # Walled cable chutes isolating +x (10 mm clear) and -x (18 mm clear) wire exits from steel ballast
+    # Single walled rear cable chute (-x, 18 mm clear) isolating all 4 servo cables from ballast
     chute_walls = (
         cq.Workplane("XY").center(-66,  10.5).rect(36, 3.0).extrude(BALLAST_H)
         .union(cq.Workplane("XY").center(-66, -10.5).rect(36, 3.0).extrude(BALLAST_H))
-        .union(cq.Workplane("XY").center( 66,   6.5).rect(36, 3.0).extrude(BALLAST_H))
-        .union(cq.Workplane("XY").center( 66,  -6.5).rect(36, 3.0).extrude(BALLAST_H))
     ).intersect(cq.Workplane("XY").circle(r_out).extrude(BALLAST_H))
     b = b.union(chute_walls)
 
@@ -262,16 +262,19 @@ def base():
               .extrude(11.0).translate((0, 0, BALLAST_H - 10.0)))
 
     # Servo mounting posts (ears sit on post tops; floor relief under case)
-    # -x post (far from wires) is a solid bridge; +x post (wire end) is two clean full-height pillars
-    # straddling the 5.8 mm wire-grommet slot so there is ZERO overhang or floating cantilever!
+    # Split BOTH -x and +x posts into two clean full-height pillars straddling the 5.8 mm wire-grommet
+    # slot (y in [+-2.9, +-10.0]) so any MG996R clone (shaft-side or far-side wire exit) mounts with its
+    # metal output shaft dead-center at (0, 0) and ZERO overhangs or floating cantilevers!
     _, _, holes = mg_cutout_2d((0, 0), along="x", toward=-1)
     ear_bottom = BASE_FLOOR + MG_EAR_TOP_H - 2.5
     xs_neg = [h[0] for h in holes if h[0] < 0][0]
     xs_pos = [h[0] for h in holes if h[0] > 0][0]
-    posts = cq.Workplane("XY").center(xs_neg, 0).rect(8, MG_HOLE_PITCH_W + 8).extrude(ear_bottom)
-    for sy in (-1, 1):
-        # Inner edge at +-MG_WIRE_W/2 (+-2.9 mm), outer edge at +-9.1 mm -> 6.2 mm wide pillar centered at +-6.0 mm
-        posts = posts.union(cq.Workplane("XY").center(xs_pos, sy * 6.0).rect(8, 6.2).extrude(ear_bottom))
+    posts = None
+    for xp in (xs_neg, xs_pos):
+        for sy in (-1, 1):
+            # Inner edge at +-MG_WIRE_W/2 (+-2.9 mm), outer edge at +-10.0 mm -> 7.1 mm wide pillar centered at +-6.45 mm
+            p = cq.Workplane("XY").center(xp, sy * 6.45).rect(8, 7.1).extrude(ear_bottom)
+            posts = p if posts is None else posts.union(p)
     b = b.union(posts)
     b = b.cut(cq.Workplane("XY").pushPoints(holes).circle(SELF_TAP / 2).extrude(13).translate((0, 0, ear_bottom - 12)))
 
@@ -280,23 +283,14 @@ def base():
     b = b.cut(cq.Workplane("XY").center(*c).rect(*size).extrude(100).translate((0, 0, BASE_FLOOR)))
     b = b.cut(cq.Workplane("XY").center(*c).rect(*size).extrude(1.0).translate((0, 0, BASE_FLOOR - 1.0)))
 
-    # Inner thrust-wall lead tunnels with self-supporting 45-deg peaked roofs (ZERO flat bridges or overhangs!)
-    # +x base servo tunnel (starts at x=xs_pos+4=38.75 so it never undercuts the +x servo pillars): 10 mm wide
-    x_pos_start = xs_pos + 4.0
-    t_pos = (cq.Workplane("YZ", origin=(x_pos_start, 0, 0))
-             .polyline([(-5, BASE_FLOOR), (5, BASE_FLOOR), (5, BASE_FLOOR + 10),
-                        (0, BASE_FLOOR + 15), (-5, BASE_FLOOR + 10)]).close()
-             .extrude(GLIDE_OUT + 4 - x_pos_start))
-    b = b.cut(t_pos)
-    # -x arm cable tunnel: 18 mm wide, 45-deg peaked roof
+    # Single inner thrust-wall cable tunnel (-x, 18 mm wide) with self-supporting 45-deg peaked roof
     t_neg = (cq.Workplane("YZ", origin=(-GLIDE_OUT - 4, 0, 0))
              .polyline([(-9, BASE_FLOOR), (9, BASE_FLOOR), (9, BASE_FLOOR + 10),
                         (0, BASE_FLOOR + 19), (-9, BASE_FLOOR + 10)]).close()
              .extrude(GLIDE_OUT - GLIDE_IN + 8))
     b = b.cut(t_neg)
 
-    # Open outer cable chute exits through outer ballast wall (+x 10 mm, -x 18 mm, open to lid)
-    b = b.cut(cq.Workplane("XY").center(70, 0).rect(36, 10).extrude(BALLAST_H).translate((0, 0, BASE_FLOOR)))
+    # Open single outer cable chute exit through outer ballast wall (-x, 18 mm wide, open to lid)
     b = b.cut(cq.Workplane("XY").center(-70, 0).rect(36, 18).extrude(BALLAST_H).translate((0, 0, BASE_FLOOR)))
 
     # 4x 4.5 mm floor mounting holes (116 x 56 mm = 4.6 x 2.2 in) so base screws cleanly onto a 2x4, 2x6, or 2x8
@@ -307,8 +301,8 @@ def base():
 
 def base_lid():
     """Flat screw-on ring cover for the weighted ballast base (fastened with 6x M3x8).
-    Slides down over the r=52 mm thrust wall with 0.4 mm radial clearance; seals both ballast bins
-    and forms a clean roof over the +x / -x cable chutes."""
+    Slides down over the r=52 mm thrust wall with 0.4 mm radial clearance; seals the ballast cavity
+    and forms a clean roof over the single -x rear cable chute."""
     lid = cq.Workplane("XY").circle(BASE_D / 2.0).circle(GLIDE_OUT + 0.4).extrude(LID_T)
     lid = lid.cut(cq.Workplane("XY").pushPoints(LID_BOLTS).circle(M3 / 2).extrude(LID_T + 2).translate((0, 0, -1)))
     try:
