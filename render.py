@@ -152,33 +152,35 @@ if __name__ == "__main__":
                 m.apply_transform(base_rot)
             c = COL["servo"] if name.startswith("servo_") else (HW if name.startswith("hw") else (WHITE if name in ("base", "turntable", "idler_tower") else BLUE))
             items.append((m, c))
-        # Full-size Perma-Proto (160 x 55 mm = 6.3" x 2.1") in back-left corner, 0.25" from edges
-        px0, px1, py0, py1, pcb_z = -95.0, -40.0, -248.0, -88.0, 3.0
-        for sx in (px0 + 4, px1 - 4):
-            for sy in (py0 + 4, py1 - 4):
-                st = trimesh.creation.cylinder(radius=2.5, height=pcb_z)
-                st.apply_translation((sx, sy, pcb_z / 2))
-                items.append((st, HW))
+        # Raised 3D-printed pcb_mount sled + Adafruit #1606 Full-Size Perma-Proto (157.5 x 50.8 mm) in back-left corner
+        # Rotated 180 deg so USB-C (Col 59) exits LEFT edge and servos/barrel (Cols 1-23) face the base chute!
+        pcb_cx, pcb_cy = -55.9, -166.05
+        sled = load("pcb_mount").copy()
+        sled.apply_transform(M(Rz(math.radians(90)), (pcb_cx, pcb_cy, 0.0)))
+        items.append((sled, BLUE))
+        px0, px1 = pcb_cx - 25.4, pcb_cx + 25.4
+        py0, py1 = pcb_cy - 78.74, pcb_cy + 78.74
+        pcb_z = 8.4
         items.append((box(px0, px1, py0, py1, pcb_z, pcb_z + 1.6), (0.10, 0.42, 0.22)))
-        # Barrel screw terminal + 1000 uF cap + 4x servo headers + 4x divider blocks + socketed ESP32-C6
-        items.append((box(px0 + 4, px0 + 18, py1 - 28, py1 - 2, pcb_z + 1.6, pcb_z + 13.6), (0.12, 0.48, 0.20)))
+        # Barrel screw terminal + 1000 uF cap + 4x servo headers + 4x divider blocks + socketed ESP32-C6 (USB-C off left edge)
+        items.append((box(px0 + 4, px0 + 18, py1 - 24, py1 - 2, pcb_z + 1.6, pcb_z + 13.6), (0.12, 0.48, 0.20)))
         cap = trimesh.creation.cylinder(radius=5.0, height=16.0)
-        cap.apply_translation((px0 + 13, py1 - 36, pcb_z + 1.6 + 8.0))
+        cap.apply_translation((px0 + 13, py1 - 32, pcb_z + 1.6 + 8.0))
         items.append((cap, (0.12, 0.14, 0.22)))
         for i in range(4):
-            hy = py1 - 49 - i * 11.5
-            items.append((box(px0 + 15, px0 + 19, hy - 4, hy + 4, pcb_z + 1.6, pcb_z + 10.5), (0.15, 0.15, 0.17)))
-            items.append((box(px1 - 20, px1 - 12, hy - 3, hy + 3, pcb_z + 1.6, pcb_z + 4.5), (0.76, 0.65, 0.42)))
-        items.append((box(px0 + 13, px1 - 13, py0 + 2, py0 + 58, pcb_z + 1.6, pcb_z + 9.6), (0.15, 0.15, 0.17)))
-        items.append((box(px0 + 12, px1 - 12, py0 + 1, py0 + 59, pcb_z + 9.6, pcb_z + 11.4), (0.10, 0.12, 0.15)))
-        items.append((box(px0 + 18, px1 - 18, py0 + 36, py0 + 52, pcb_z + 11.4, pcb_z + 14.5), HW))
-        items.append((box(px0 + 23, px1 - 23, py0 - 2, py0 + 6, pcb_z + 11.4, pcb_z + 14.8), HW))
+            hy = py1 - 45 - i * 10.2
+            items.append((box(px0 + 13, px0 + 17, hy - 3.5, hy + 3.5, pcb_z + 1.6, pcb_z + 10.5), (0.15, 0.15, 0.17)))
+            items.append((box(px1 - 19, px1 - 11, hy - 3, hy + 3, pcb_z + 1.6, pcb_z + 4.5), (0.76, 0.65, 0.42)))
+        items.append((box(px0 + 12, px1 - 12, py0 + 2, py0 + 56, pcb_z + 1.6, pcb_z + 9.6), (0.15, 0.15, 0.17)))
+        items.append((box(px0 + 11, px1 - 11, py0 + 1, py0 + 57, pcb_z + 9.6, pcb_z + 11.4), (0.10, 0.12, 0.15)))
+        items.append((box(px0 + 17, px1 - 17, py0 + 34, py0 + 50, pcb_z + 11.4, pcb_z + 14.5), HW))
+        items.append((box(px0 + 22, px1 - 22, py0 - 2, py0 + 6, pcb_z + 11.4, pcb_z + 14.8), HW))
         render(items, "renders/view_board_layout.png",
                cam_pos=(640, -540, 490), focal=(45, -50, 35),
-               title="16x12 in hardwood board: White PLA + Blue PETG arm + Full-Size Perma-Proto (91% pickup zone)",
+               title="16x12 in hardwood board: White PLA + Blue PETG arm + Perma-Proto Sled (91% pickup zone)",
                size=(1400, 1000))
         render(items, "renders/view_board_top.png",
                cam_pos=(50, -50.8, 920), focal=(50, -50.8, 0), up=(-1, 0, 0),
-               title="Top-down layout: Base 6 in from right / 4 in from back, chute aimed at Perma-Proto",
+               title="Top-down layout: Base 6 in from right / 4 in from back, Perma-Proto Sled in back-left",
                size=(1300, 1000), parallel=True)
     print("done")
